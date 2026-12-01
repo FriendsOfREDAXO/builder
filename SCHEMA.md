@@ -25,7 +25,7 @@ Since `config.php` files are PHP, direct JSON schema validation isn't native wit
 The schema defines:
 - **Root Properties**: `label`, `description`, `icon`, `fields`.
 - **Optional Root Properties**: `field_groups`, `settings_modal`, `category`, `version`, `allow_self_nesting`, `prevent_self_nesting`.
-- **Field Types**: `text`, `textarea`, `choice`, `checkbox`, `ckeditor5`, `be_media`, `be_media_enhanced`, `be_link`, `repeater`.
+- **Field Types**: `text`, `textarea`, `choice`, `checkbox`, `ckeditor5`, `be_media`, `be_media_list`, `be_media_enhanced`, `be_link`, `repeater`.
 - **Recursive Definitions**: `repeater` fields can contain other fields.
 
 ### settings_modal: Fieldsets + Akkordeon

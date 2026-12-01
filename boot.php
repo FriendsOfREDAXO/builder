@@ -132,6 +132,7 @@ if (rex::isBackend()) {
 
     rex_view::addCssFile($assetUrl('css/builder-brand.css'));
     rex_view::addCssFile($assetUrl('content-builder.css'));
+    rex_view::addCssFile($assetUrl('css/media-list.css'));
     rex_view::addCssFile($assetUrl('content-builder-dark.css'));
     rex_view::addCssFile($assetUrl('divider.css'));
     rex_view::addCssFile($assetUrl('cards.css'));
@@ -147,6 +148,7 @@ if (rex::isBackend()) {
     ]));
     rex_view::addJsFile($assetUrl('js/mediaplace-bridge.js'));
     rex_view::addJsFile($assetUrl('content-builder.js'));
+    rex_view::addJsFile($assetUrl('js/media-list.js'));
     rex_view::addJsFile($assetUrl('js/selection-actions.js'));
     rex_view::addJsFile($assetUrl('media-browser.js'));
     rex_view::addJsFile($assetUrl('field-widgets.js'));

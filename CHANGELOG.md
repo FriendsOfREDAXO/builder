@@ -4,6 +4,16 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.5.0] - 2026-12-01
+
+### Neu
+- **Feldtyp `be_media_list`**: mehrere Dateien aus dem Medienpool wählen (MediaPlace oder Medienpool), per Ziehen oder Knopf sortieren, entfernen. Gespeichert kommasepariert wie `REX_MEDIALIST`. Optionen `allowed_types` und `max`. In Templates liefert `BeMediaListField::files($wert)` die vorhandenen Dateien.
+- **Element „Text“** (`starter_text`): optional Überschrift, Downloads, Bilder/Videos und Abstand davor. Bestehende Inhalte bleiben unverändert.
+- **Fragment `ycb_elements/attachments.php`** für Downloads, Videos und Bilder, im Projekt überschreibbar.
+
+### Behoben
+- Das Text-Element gab Texte nicht aus, die nur aus einem Bild, Video oder einer Einbettung bestehen.
+
 ## [1.4.3] - 2026-12-01
 
 ### Geändert
