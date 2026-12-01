@@ -108,6 +108,7 @@ Hinweise:
 - `select`: `options`, `default`, `attributes`
 - `choice`: `choices`, `default`, `multiple`, `selectpicker`, `choice_colors`, `choice_icons`, `attributes`
 - `be_media`: `allowed_types`
+- `be_media_list`: `allowed_types`, `max`
 - `cke5`/`tinymce`: `profile`, `rows`
 - `repeater`: `add_label`, `view`, `grid_columns`, `fields`, `item_modal`
 

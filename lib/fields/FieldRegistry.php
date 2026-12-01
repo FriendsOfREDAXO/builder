@@ -240,6 +240,7 @@ class FieldRegistry
             new Cke5Field(),
             new TinyMceField(),
             new BeMediaField(),
+            new BeMediaListField(),
             new BeLinkField(),
             new RadioImageField(),
             new ColorSwatchesField(),

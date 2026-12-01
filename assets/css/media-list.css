@@ -1,0 +1,12 @@
+/* Feld be_media_list */
+.cb-media-list{position:relative}
+.cb-media-list__value{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.cb-media-list__items{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:0 0 10px;padding:0;list-style:none}
+.cb-media-list__items:empty{display:none}
+.cb-media-list__item{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #c5cad3;background:#fff;color:#283542;cursor:grab}
+.cb-media-list__item img,.cb-media-list__icon{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:contain;background:#f2f4f7;font-size:28px}
+.cb-media-list__name{padding:4px 6px;font-size:11px;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cb-media-list__acts{display:flex;gap:3px;padding:0 5px 5px}
+.cb-media-list__acts button{flex:1;min-height:26px;padding:0;border:1px solid #c5cad3;border-radius:3px;background:#fff;color:inherit}
+.cb-media-list__acts button:disabled{opacity:.4}
+.cb-media-list__acts button:focus-visible{outline:2px solid #1e6fd9;outline-offset:1px}

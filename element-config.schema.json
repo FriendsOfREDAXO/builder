@@ -125,6 +125,7 @@
             "checkbox",
             "ckeditor5",
             "be_media",
+            "be_media_list",
             "be_media_enhanced",
             "be_link",
             "repeater"

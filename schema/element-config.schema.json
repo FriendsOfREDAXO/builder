@@ -89,7 +89,7 @@
           "type": "string",
           "enum": [
             "text", "textarea", "ckeditor5", "select", "checkbox", "radio",
-            "be_media", "be_media_enhanced", "be_link", "repeater",
+            "be_media", "be_media_list", "be_media_enhanced", "be_link", "repeater",
             "number", "email", "url", "date", "datetime", "time",
             "hidden", "html", "fieldset"
           ],
