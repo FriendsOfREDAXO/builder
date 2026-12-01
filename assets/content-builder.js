@@ -2749,12 +2749,11 @@
         },
 
         resolveElementDefaults: function($container, elementType) {
-            // Defaults nur auf Top-Level-Slices anwenden. In verschachtelten
-            // Spalten sollen bestehende/individuelle Werte nicht durch globale
-            // Vorgaben beeinflusst werden.
-            if ($container.hasClass('content-builder-column-slices')) {
-                return {};
-            }
+            // Gilt nur für neue Elemente. In Spalten starten sie ohne eigene Sektion
+            // und ohne Container, sonst kämen deren Innenabstände in der Spalte dazu.
+            var nestedDefaults = $container.hasClass('content-builder-column-slices')
+                ? { enable_section: '0', enable_container: '0' }
+                : {};
 
             var elementDefaultsRaw = $container.closest('.yform-content-builder').attr('data-element-defaults') || '{}';
             var elementDefaults = {};
@@ -2765,12 +2764,12 @@
             }
 
             if (!elementDefaults || typeof elementDefaults !== 'object') {
-                return {};
+                return nestedDefaults;
             }
 
             var globalDefaults = elementDefaults['*'] || {};
             var typeDefaults = elementDefaults[elementType] || {};
-            return Object.assign({}, globalDefaults, typeDefaults);
+            return Object.assign({}, globalDefaults, typeDefaults, nestedDefaults);
         },
 
         addSlice: function($container, elementType, elementLabel, initialData) {
