@@ -9,7 +9,7 @@ $currentPage = rex_be_controller::getCurrentPage();
 $installCsrf = rex_csrf_token::factory('ycb_focuspoint_ratio_types_install');
 
 $mediaManagerAvailable = rex_addon::get('media_manager')->isAvailable();
-$focuspointAvailable = rex_addon::get('focuspoint')->isAvailable();
+$focuspointAvailable = rex_addon::get('focuspoint')->isAvailable() || class_exists('rex_effect_focuspoint_fit');
 $pdfoutAvailable = rex_addon::get('pdfout')->isAvailable();
 
 $presets = MediaTypeRegistry::getPresets();
