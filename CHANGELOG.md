@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.7.2] - 2026-12-01
+
+### Behoben
+- **Auswahlfelder:** Eine Option mit leerem Wert (z. B. „Volle Breite (kein Container)“) ging beim erneuten Öffnen verloren und sprang auf die Vorgabe des Feldes. Sie bleibt jetzt erhalten und lässt sich in `element_defaults_json` vorgeben.
+
 ## [1.7.1] - 2026-12-01
 
 ### Behoben

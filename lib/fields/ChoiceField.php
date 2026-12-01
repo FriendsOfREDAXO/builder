@@ -44,8 +44,10 @@ class ChoiceField extends FieldAbstract
             $choices = $parsed;
         }
 
-        // Default verwenden wenn kein Wert gesetzt
-        if (($value === null || $value === '') && !empty($default)) {
+        // Default verwenden wenn kein Wert gesetzt. Ein leerer Wert, der selbst zur Auswahl steht
+        // (z. B. „Volle Breite“), bleibt erhalten – fehlende Werte ersetzt schon FieldRegistry durch den Default.
+        $storedEmpty = $value === '' && !$isMultiple && is_array($choices) && array_key_exists('', $choices);
+        if (($value === null || $value === '') && !empty($default) && !$storedEmpty) {
             $value = $default;
         }
 
