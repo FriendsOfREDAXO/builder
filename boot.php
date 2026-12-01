@@ -148,6 +148,7 @@ if (rex::isBackend()) {
     ]));
     rex_view::addJsFile($assetUrl('js/mediaplace-bridge.js'));
     rex_view::addJsFile($assetUrl('content-builder.js'));
+    rex_view::addJsFile($assetUrl('js/element-favorites.js'));
     rex_view::addJsFile($assetUrl('js/media-list.js'));
     rex_view::addJsFile($assetUrl('js/selection-actions.js'));
     rex_view::addJsFile($assetUrl('media-browser.js'));
@@ -156,6 +157,23 @@ if (rex::isBackend()) {
         'sliceGuardMustApplyFirst' => rex_i18n::msg('builder_slice_guard_save_after_apply'),
         'sliceCancelConfirm' => rex_i18n::msg('builder_slice_cancel_confirm'),
     ]);
+
+    // Lieblingselemente des angemeldeten Benutzers
+    if (null !== rex::getUser() && \FriendsOfREDAXO\Builder\Favorites::isEnabled()) {
+        rex_view::setJsProperty('BUILDER_FAVORITES', \FriendsOfREDAXO\Builder\Favorites::state(rex::getUser()) + [
+            'url' => $backendApiUrl(['rex-api-call' => 'content_builder', 'action' => 'favorites']),
+            'csrf' => [rex_csrf_token::PARAM => \FriendsOfREDAXO\Builder\Favorites::csrf()->getValue()],
+            'i18n' => [
+                'title' => rex_i18n::msg('builder_favorites'),
+                'star' => rex_i18n::rawMsg('builder_favorites_star', '%s'),
+                'reset' => rex_i18n::msg('builder_favorites_reset'),
+                'error' => rex_i18n::msg('builder_favorites_error'),
+            ],
+        ]);
+    }
+    rex_extension::register('USER_DELETED', static function (rex_extension_point $ep): void {
+        \FriendsOfREDAXO\Builder\Favorites::reset((int) $ep->getParam('id'));
+    });
 
     // YForm Manager Assets laden (für YFormPickerField)
     if (rex_addon::get('yform')->isAvailable()) {

@@ -2,6 +2,7 @@
 
 namespace FriendsOfREDAXO\Builder\Api;
 
+use FriendsOfREDAXO\Builder\Favorites;
 use FriendsOfREDAXO\Builder\Fields\FieldRegistry;
 use FriendsOfREDAXO\Builder\Helper;
 use FriendsOfREDAXO\Builder\ModalHelper;
@@ -81,11 +82,36 @@ class ContentBuilderApi extends rex_api_function
                 $this->getMediaPreview();
                 break;
 
+            case 'favorites':
+                $this->saveFavorites();
+                break;
+
             default:
                 rex_response::sendJson(['error' => 'Unbekannte Aktion: ' . $action]);
                 exit;
         }
 
+        exit;
+    }
+
+    protected function saveFavorites(): void
+    {
+        $user = rex::getUser();
+        if (null === $user || 'post' !== rex_request::requestMethod() || !Favorites::isEnabled() || !Favorites::csrf()->isValid()) {
+            rex_response::setStatus(rex_response::HTTP_FORBIDDEN);
+            rex_response::sendJson(['error' => rex_i18n::msg('builder_favorites_error')]);
+            exit;
+        }
+
+        if (rex_request::post('reset', 'bool', false)) {
+            Favorites::reset($user->getId());
+        } elseif (!Favorites::set($user, rex_request::post('element', 'string', ''), rex_request::post('active', 'bool', false))) {
+            rex_response::setStatus(rex_response::HTTP_BAD_REQUEST);
+            rex_response::sendJson(['error' => rex_i18n::msg('builder_favorites_error')]);
+            exit;
+        }
+
+        rex_response::sendJson(Favorites::state($user));
         exit;
     }
 

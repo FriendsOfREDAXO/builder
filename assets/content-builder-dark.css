@@ -1122,3 +1122,16 @@ body.rex-theme-dark {
     color: #fff !important;
     margin-right: 8px;
 }
+
+/* Lieblingselemente */
+body.rex-theme-dark .builder-fav-star,
+body.rex-theme-dark .dropdown-menu > li.builder-fav-header { color: #c3c9cf; }
+body.rex-theme-dark .builder-fav-star[aria-pressed="true"] { color: #f5c451; }
+body.rex-theme-dark .builder-fav-star:hover { background: rgba(255, 255, 255, 0.14); }
+
+@media (prefers-color-scheme: dark) {
+    body:not(.rex-theme-light) .builder-fav-star,
+    body:not(.rex-theme-light) .dropdown-menu > li.builder-fav-header { color: #c3c9cf; }
+    body:not(.rex-theme-light) .builder-fav-star[aria-pressed="true"] { color: #f5c451; }
+    body:not(.rex-theme-light) .builder-fav-star:hover { background: rgba(255, 255, 255, 0.14); }
+}

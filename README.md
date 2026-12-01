@@ -119,6 +119,7 @@ Wenn der Builder verlassen wird, ohne das gesamte Formular zu speichern, gehen u
 ### Tipps und Tricks
 
 - Erst grob die Reihenfolge der Elemente aufbauen und Inhalte danach im Detail pflegen.
+- Lieblingselemente im Menü „Element hinzufügen“ mit dem Stern markieren – sie stehen dann ganz oben.
 - Häufig genutzte Elemente lieber kopieren als neu anlegen, wenn Aufbau und Einstellungen ähnlich bleiben sollen.
 - Bei langen Seiten den Kompaktmodus nutzen, um schneller durch den Inhalt zu navigieren.
 - Nach dem Verschieben oder Einfügen kurz prüfen, ob Überschriften, Abstände und Spaltenaufteilung noch stimmig wirken.
