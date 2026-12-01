@@ -34,6 +34,7 @@ The schema defines:
 'items' => [
     'type' => 'repeater',
     'add_label' => 'Karte hinzufügen',
+    'hide_label' => true,         // Register heißt schon so
     'item_label' => 'Karte',      // Kopfzeile, solange der Titel leer ist
     'item_title' => 'title',      // Feld, dessen Wert in der Kopfzeile steht
     'field_groups' => [

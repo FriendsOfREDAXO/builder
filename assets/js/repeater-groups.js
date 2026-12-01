@@ -19,7 +19,10 @@
     }
 
     function updateCount($container) {
-        $container.closest('.repeater-wrapper').children('.repeater-toolbar').find('strong').text(items($container).length);
+        var count = items($container).length;
+        var $toolbar = $container.closest('.repeater-wrapper').children('.repeater-toolbar');
+        $toolbar.find('.repeater-toggle-all').prop('hidden', count < 2);
+        $toolbar.prop('hidden', count < 2 && $toolbar.find('.repeater-label').length === 0);
     }
 
     function selectTab($tab, focus) {

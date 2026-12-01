@@ -85,11 +85,13 @@ class RepeaterField extends FieldAbstract
         }
 
         $this->openFormGroup();
-        $this->renderLabel($label);
+        if (!$isGrouped) {
+            $this->renderLabel($label);
+        }
 
         echo '<div class="repeater-wrapper">';
         if ($isGrouped) {
-            $this->renderGroupedToolbar(max(1, count($items)));
+            $this->renderGroupedToolbar(empty($fieldConfig['hide_label']) ? (string) $label : '', max(1, count($items)));
         }
         echo '<div class="' . $containerClass . '" ';
         echo 'data-field="' . htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') . '" ';
@@ -137,12 +139,12 @@ class RepeaterField extends FieldAbstract
         return isset($fieldConfig['field_groups']) && is_array($fieldConfig['field_groups']) && [] !== $fieldConfig['field_groups'];
     }
 
-    /** Anzahl und „Alle auf / zu“ über den Einträgen */
-    protected function renderGroupedToolbar(int $count): void
+    /** Bezeichnung und „Alle auf / zu“ in einer Zeile; ohne Bezeichnung erst ab zwei Einträgen */
+    protected function renderGroupedToolbar(string $label, int $count): void
     {
-        echo '<div class="repeater-toolbar">'
-            . '<span class="repeater-count">' . rex_escape(rex_i18n::msg('builder_repeater_count')) . ' <strong>' . $count . '</strong></span>'
-            . '<button type="button" class="btn btn-xs btn-default repeater-toggle-all">' . rex_escape(rex_i18n::msg('builder_repeater_toggle_all')) . '</button>'
+        echo '<div class="repeater-toolbar"' . ('' !== $label || $count > 1 ? '' : ' hidden') . '>'
+            . ('' !== $label ? '<span class="repeater-label">' . rex_escape($label) . '</span>' : '')
+            . '<button type="button" class="btn btn-xs btn-default repeater-toggle-all"' . ($count > 1 ? '' : ' hidden') . '>' . rex_escape(rex_i18n::msg('builder_repeater_toggle_all')) . '</button>'
             . '</div>';
     }
 
