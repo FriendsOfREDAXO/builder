@@ -54,6 +54,8 @@ if (rex_post('save', 'bool')) {
     $addon->setConfig('enable_online_toggle', rex_post('enable_online_toggle', 'bool', false));
     $addon->setConfig('enable_copy_paste', rex_post('enable_copy_paste', 'bool', false));
     $addon->setConfig('enable_element_search', rex_post('enable_element_search', 'bool', false));
+    $addon->setConfig('enable_favorites', rex_post('enable_favorites', 'bool', false));
+    $addon->setConfig('default_favorites', \FriendsOfREDAXO\Builder\Favorites::normalize(rex_post('default_favorites', 'array', [])));
     $addon->setConfig('enable_demo_elements', rex_post('enable_demo_elements', 'bool', true));
 
     $enabledElementAddons = rex_post('enabled_element_addons', 'array', []);
@@ -294,6 +296,26 @@ $n = [];
 $n['label'] = '<label for="enable_element_search">' . rex_i18n::msg('builder_enable_element_search') . '</label>';
 $n['field'] = '<div class="checkbox"><label><input type="hidden" name="enable_element_search" value="0"><input type="checkbox" id="enable_element_search" name="enable_element_search" value="1"' . ($enableElementSearch ? ' checked' : '') . '> ' . rex_i18n::msg('builder_enable_element_search_label') . '</label></div>';
 $n['note'] = rex_i18n::msg('builder_enable_element_search_notice');
+$formElements[] = $n;
+
+// Lieblingselemente
+$enableFavorites = \FriendsOfREDAXO\Builder\Favorites::isEnabled();
+$n = [];
+$n['label'] = '<label for="enable_favorites">' . rex_i18n::msg('builder_favorites') . '</label>';
+$n['field'] = '<div class="checkbox"><label><input type="hidden" name="enable_favorites" value="0"><input type="checkbox" id="enable_favorites" name="enable_favorites" value="1"' . ($enableFavorites ? ' checked' : '') . '> ' . rex_i18n::msg('builder_favorites_enable') . '</label></div>';
+$n['note'] = rex_i18n::msg('builder_favorites_enable_notice');
+$formElements[] = $n;
+
+$defaultFavorites = \FriendsOfREDAXO\Builder\Favorites::getDefaults();
+$favoriteChoices = \FriendsOfREDAXO\Builder\Favorites::choices();
+$n = [];
+$n['label'] = '<label for="default_favorites">' . rex_i18n::msg('builder_favorites_default') . '</label>';
+$n['field'] = '<select class="form-control selectpicker" data-live-search="true" id="default_favorites" name="default_favorites[]" multiple size="8">';
+foreach ($favoriteChoices as $elementKey => $elementLabel) {
+    $n['field'] .= '<option value="' . rex_escape($elementKey) . '"' . (in_array($elementKey, $defaultFavorites, true) ? ' selected' : '') . '>' . rex_escape($elementLabel . ' (' . $elementKey . ')') . '</option>';
+}
+$n['field'] .= '</select>';
+$n['note'] = rex_i18n::msg('builder_favorites_default_notice');
 $formElements[] = $n;
 
 // Demo-Elemente Toggle

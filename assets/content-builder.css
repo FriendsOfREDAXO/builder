@@ -2046,3 +2046,47 @@ body.modal-open {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* Lieblingselemente im Menü (js/element-favorites.js) */
+.dropdown-menu > li.builder-fav-row { position: relative; }
+.dropdown-menu > li.builder-fav-row > a { padding-right: 44px; }
+.builder-fav-star {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #5f6b76;
+    font-size: 15px;
+    line-height: 28px;
+    text-align: center;
+    cursor: pointer;
+}
+.builder-fav-star[aria-pressed="true"] { color: #8a5a00; }
+.builder-fav-star:hover { background: rgba(0, 0, 0, 0.08); }
+.builder-fav-star:focus-visible,
+.builder-fav-reset:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.dropdown-menu > li.builder-fav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 12px 3px 20px;
+    color: #5f6b76;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.builder-fav-reset {
+    min-height: 24px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}

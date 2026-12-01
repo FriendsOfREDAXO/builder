@@ -4,6 +4,12 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.7.0] - 2026-12-01
+
+### Neu
+- **Lieblingselemente**: Im Menü „Element hinzufügen“ hat jedes Element einen Stern. Markierte Elemente stehen oben in der Gruppe „Favoriten“ – an allen Einfügestellen, je Benutzer gespeichert. Es erscheinen nur Elemente, die an der Stelle erlaubt sind. Bedienbar per Tastatur, mit Beschriftung und Zustand für Screenreader.
+- **Vorgabe für Favoriten** in den Einstellungen; mit „Zurücksetzen“ kehrt man zu ihr zurück. Die Funktion lässt sich abschalten.
+
 ## [1.6.0] - 2026-12-01
 
 ### Neu
