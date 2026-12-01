@@ -1135,3 +1135,16 @@ body.rex-theme-dark .builder-fav-star:hover { background: rgba(255, 255, 255, 0.
     body:not(.rex-theme-light) .builder-fav-star[aria-pressed="true"] { color: #f5c451; }
     body:not(.rex-theme-light) .builder-fav-star:hover { background: rgba(255, 255, 255, 0.14); }
 }
+
+/* Repeater mit Registern */
+body.rex-theme-dark .repeater-item.repeater-item-grouped { background: #2c3136; }
+body.rex-theme-dark .repeater-item-grouped > .repeater-head { background: #35393d; }
+body.rex-theme-dark .repeater-item-grouped > .repeater-body { border-top-color: #404448; }
+body.rex-theme-dark .repeater-item-grouped .repeater-actions .btn-remove-repeater { color: #ff9c96; }
+
+@media (prefers-color-scheme: dark) {
+    body:not(.rex-theme-light) .repeater-item.repeater-item-grouped { background: #2c3136; }
+    body:not(.rex-theme-light) .repeater-item-grouped > .repeater-head { background: #35393d; }
+    body:not(.rex-theme-light) .repeater-item-grouped > .repeater-body { border-top-color: #404448; }
+    body:not(.rex-theme-light) .repeater-item-grouped .repeater-actions .btn-remove-repeater { color: #ff9c96; }
+}

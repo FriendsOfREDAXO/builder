@@ -28,6 +28,24 @@ The schema defines:
 - **Field Types**: `text`, `textarea`, `choice`, `checkbox`, `ckeditor5`, `be_media`, `be_media_list`, `be_media_enhanced`, `be_link`, `repeater`.
 - **Recursive Definitions**: `repeater` fields can contain other fields.
 
+### Repeater mit Registern (`field_groups`)
+
+```php
+'items' => [
+    'type' => 'repeater',
+    'add_label' => 'Karte hinzufügen',
+    'item_label' => 'Karte',      // Kopfzeile, solange der Titel leer ist
+    'item_title' => 'title',      // Feld, dessen Wert in der Kopfzeile steht
+    'field_groups' => [
+        'content' => ['label' => 'Inhalt', 'fields' => ['title', 'text']],
+        'design' => ['label' => 'Gestaltung', 'fields' => ['style']],
+    ],
+    'fields' => [/* … */],
+],
+```
+
+Felder ohne Register landen im ersten. Ist `field_groups` gesetzt, entfallen `item_modal` und andere `*_modal`-Angaben (sie bleiben als Rückfall für ältere Versionen nutzbar).
+
 ### settings_modal: Fieldsets + Akkordeon
 
 `settings_modal` kann entweder eine flache `fields`-Liste oder gruppierte `fieldsets` enthalten.
