@@ -4,6 +4,12 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.7.1] - 2026-12-01
+
+### Behoben
+- **Spalten-Layout:** Neue Elemente in Spalten starten ohne eigene Sektion und ohne Container. Bisher waren beide an, auch wenn das Feld andere Vorgaben hatte – in der Spalte kamen große Innenabstände dazu. Die Elementvorgaben des Feldes gelten jetzt auch in Spalten. Bestehende Elemente bleiben unverändert.
+- **Spalten-Layout (UIkit):** In der Backend-Vorschau blieb links ein leerer Rand.
+
 ## [1.7.0] - 2026-12-01
 
 ### Neu

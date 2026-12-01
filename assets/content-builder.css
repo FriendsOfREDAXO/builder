@@ -1872,6 +1872,17 @@ body.modal-open {
     overflow: visible;
 }
 
+/* UIkit: Spaltenabstand ausgleichen, sonst bleibt links ein leerer Rand */
+.content-builder-columns-row.uk-grid {
+    width: auto;
+    max-width: none;
+    margin-left: -20px !important;
+}
+
+.content-builder-columns-row.uk-grid > .content-builder-column {
+    padding-left: 20px;
+}
+
 .content-builder-backend-container {
     width: 100%;
     max-width: 100%;
