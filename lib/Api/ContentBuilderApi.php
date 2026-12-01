@@ -299,7 +299,9 @@ class ContentBuilderApi extends rex_api_function
         $helpModalConfig = ModalHelper::buildConfigForElementDir($elementPath . '/');
 
         if ($hasSettingsModal || $helpModalConfig !== null) {
-            echo '<div class="clearfix" style="margin-bottom: 15px; display: flex; justify-content: flex-end; gap: 6px;">';
+            // Nur die Hilfe und Register darunter: beides in einer Zeile
+            $singleRow = !$hasSettingsModal && isset($config['field_groups']) && is_array($config['field_groups']);
+            echo '<div class="clearfix' . ($singleRow ? ' slice-form-toolbar-single' : '') . '" style="margin-bottom: 15px; display: flex; justify-content: flex-end; gap: 6px;">';
 
             if ($hasSettingsModal) {
                 $this->renderSettingsModalButton($config, $sliceData, true);
@@ -540,7 +542,7 @@ class ContentBuilderApi extends rex_api_function
         }
         echo '</ul>';
 
-        echo '<div class="tab-content" style="padding-top: 20px;">';
+        echo '<div class="tab-content" style="padding-top: 12px;">';
         $firstTab = true;
         foreach ($config['field_groups'] as $groupKey => $group) {
             $active = $firstTab ? ' active' : '';

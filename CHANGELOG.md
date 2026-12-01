@@ -4,10 +4,15 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.8.1] - 2026-12-01
+
+### Geändert
+- **Kompakter**: Repeater mit Registern haben weniger Rahmen und Abstand. „Alle auf / zu“ erscheint erst ab zwei Einträgen, die Anzahl entfällt. Mit `hide_label` lässt sich die Bezeichnung ausblenden, wenn schon das Register so heißt. Die Hilfe steht neben den Registern des Elements.
+
 ## [1.8.0] - 2026-12-01
 
 ### Neu
-- **Register in Repeatern**: Mit `field_groups` in der Repeater-Konfiguration erscheinen die Felder eines Eintrags in Registern statt in mehreren Modals. Jeder Eintrag hat eine Kopfzeile mit Nummer und Titel (`item_title`, `item_label`), lässt sich auf- und zuklappen, verschieben und löschen; darüber stehen Anzahl und „Alle auf / zu“. Per Tastatur bedienbar. Repeater ohne `field_groups` bleiben unverändert; ältere Builder-Versionen ignorieren die Angabe, vorhandene Modals gelten dort weiter.
+- **Register in Repeatern**: Mit `field_groups` in der Repeater-Konfiguration erscheinen die Felder eines Eintrags in Registern statt in mehreren Modals. Jeder Eintrag hat eine Kopfzeile mit Nummer und Titel (`item_title`, `item_label`), lässt sich auf- und zuklappen, verschieben und löschen; darüber steht „Alle auf / zu“. Per Tastatur bedienbar. Repeater ohne `field_groups` bleiben unverändert; ältere Builder-Versionen ignorieren die Angabe, vorhandene Modals gelten dort weiter.
 
 ## [1.7.2] - 2026-12-01
 

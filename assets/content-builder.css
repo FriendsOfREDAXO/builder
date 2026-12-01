@@ -2103,11 +2103,15 @@ body.modal-open {
 }
 
 /* Repeater mit Registern (js/repeater-groups.js) */
-.repeater-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.repeater-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin-bottom: 6px; }
+.repeater-toolbar[hidden] { display: none; }
+.repeater-label { font-weight: 700; }
+.repeater-toolbar .repeater-toggle-all { margin-left: auto; }
+.repeater-container.repeater-grouped { padding: 0; border: 0; background: transparent; }
 .repeater-grouped { counter-reset: builder-item; }
 .repeater-item.repeater-item-grouped { padding: 0; border-left: 3px solid #3c8dbc; background: #fff; }
 .repeater-item-grouped:not(.repeater-item-template) { counter-increment: builder-item; }
-.repeater-item-grouped > .repeater-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #f3f5f8; }
+.repeater-item-grouped > .repeater-head { display: flex; align-items: center; gap: 8px; padding: 3px 8px; background: #f3f5f8; }
 .repeater-item-grouped .repeater-toggle { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-width: 0; min-height: 30px; padding: 0 4px; border: 0; background: transparent; color: inherit; font-weight: 600; text-align: left; }
 .repeater-item-grouped .repeater-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .repeater-item-grouped .repeater-toggle .fa { transition: transform .15s; }
@@ -2117,10 +2121,17 @@ body.modal-open {
 .repeater-item-grouped .repeater-actions { display: flex; flex: 0 0 auto; gap: 4px; }
 .repeater-item-grouped .repeater-actions .btn { position: static; min-width: 28px; min-height: 28px; }
 .repeater-item-grouped .repeater-actions .btn-remove-repeater { color: #a02622; }
-.repeater-item-grouped > .repeater-body { padding: 12px 15px 15px; border-top: 1px solid #e5e5e5; }
+.repeater-item-grouped > .repeater-body { padding: 8px 12px 12px; border-top: 1px solid #e5e5e5; }
 /* unsichtbar statt display:none, sonst starten Texteditoren darin ohne Höhe */
 .repeater-item-grouped.is-collapsed > .repeater-body { height: 0; padding-top: 0; padding-bottom: 0; border: 0; overflow: hidden; visibility: hidden; }
-.repeater-item-grouped .repeater-tabs { margin-bottom: 15px; }
-.repeater-item-grouped .repeater-tabs > li > a { padding: 8px 10px; }
+.repeater-item-grouped .repeater-tabs { margin-bottom: 10px; }
+.repeater-item-grouped .repeater-tabs > li > a { padding: 6px 10px; }
+/* Hilfe neben den Registern statt in eigener Zeile */
+@media (min-width: 768px) {
+    .slice-form-toolbar-single { position: relative; z-index: 2; align-items: flex-start; height: 0; margin-bottom: 0 !important; }
+    .slice-form-toolbar-single .btn { padding: 4px 8px; }
+    .slice-form-toolbar-single ~ .nav-tabs { min-height: 36px; padding-right: 76px; }
+    .slice-form-toolbar-single ~ .nav-tabs > li > a { padding: 8px 10px; }
+}
 .repeater-item-grouped .repeater-panel:not(.active) { height: 0; overflow: hidden; visibility: hidden; }
 .repeater-item-grouped .repeater-panel .row .form-group { margin-bottom: 15px; }
