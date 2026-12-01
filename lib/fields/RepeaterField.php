@@ -2,7 +2,7 @@
 
 namespace FriendsOfREDAXO\Builder\Fields;
 
-use rex_escape;
+use rex_i18n;
 
 /**
  * Repeater-Feld für wiederholbare Feldgruppen
@@ -62,6 +62,14 @@ class RepeaterField extends FieldAbstract
             $hasItemModal = false;
         }
 
+        // Einträge mit Registern: die Modals entfallen, alle Felder liegen in den Registern
+        $isGrouped = $this->isGrouped($fieldConfig);
+        if ($isGrouped) {
+            $hasItemModal = false;
+            $triggerModals = [];
+            $itemModalFields = [];
+        }
+
         // View Config
         $view = $fieldConfig['view'] ?? 'list';
         $gridColumns = intval($fieldConfig['grid_columns'] ?? 3);
@@ -71,7 +79,7 @@ class RepeaterField extends FieldAbstract
             $view = $sliceData['view_mode'];
         }
 
-        $containerClass = 'repeater-container';
+        $containerClass = 'repeater-container' . ($isGrouped ? ' repeater-grouped' : '');
         if ($view === 'grid') {
             $containerClass .= ' repeater-grid-view';
         }
@@ -80,6 +88,9 @@ class RepeaterField extends FieldAbstract
         $this->renderLabel($label);
 
         echo '<div class="repeater-wrapper">';
+        if ($isGrouped) {
+            $this->renderGroupedToolbar(max(1, count($items)));
+        }
         echo '<div class="' . $containerClass . '" ';
         echo 'data-field="' . htmlspecialchars($fieldName, ENT_QUOTES, 'UTF-8') . '" ';
         echo 'data-view="' . htmlspecialchars($view, ENT_QUOTES, 'UTF-8') . '" ';
@@ -92,12 +103,21 @@ class RepeaterField extends FieldAbstract
         }
 
         // Vorhandene Items rendern
+        $collapsed = count($items) > 1;
         foreach ($items as $index => $item) {
+            if ($isGrouped) {
+                $this->renderGroupedItem($fieldName, $fieldConfig, $baseFieldName, (int) $index, is_array($item) ? $item : [], $collapsed);
+                continue;
+            }
             $this->renderItem($fieldName, $fieldConfig, $baseFieldName, $index, $item, $itemModalFields, $triggerModals, $hasItemModal);
         }
         
         // Template-Item für JS-Klonen (versteckt)
-        $this->renderTemplateItem($fieldName, $fieldConfig, $baseFieldName, $itemModalFields, $triggerModals, $hasItemModal);
+        if ($isGrouped) {
+            $this->renderGroupedItem($fieldName, $fieldConfig, $baseFieldName, 0, [], false, true);
+        } else {
+            $this->renderTemplateItem($fieldName, $fieldConfig, $baseFieldName, $itemModalFields, $triggerModals, $hasItemModal);
+        }
 
         echo '</div>'; // .repeater-container
         
@@ -109,6 +129,105 @@ class RepeaterField extends FieldAbstract
         echo '</div>'; // .repeater-wrapper
 
         $this->closeFormGroup($notice);
+    }
+
+    /** Einträge mit Registern? (`field_groups` in der Repeater-Konfiguration) */
+    protected function isGrouped(array $fieldConfig): bool
+    {
+        return isset($fieldConfig['field_groups']) && is_array($fieldConfig['field_groups']) && [] !== $fieldConfig['field_groups'];
+    }
+
+    /** Anzahl und „Alle auf / zu“ über den Einträgen */
+    protected function renderGroupedToolbar(int $count): void
+    {
+        echo '<div class="repeater-toolbar">'
+            . '<span class="repeater-count">' . rex_escape(rex_i18n::msg('builder_repeater_count')) . ' <strong>' . $count . '</strong></span>'
+            . '<button type="button" class="btn btn-xs btn-default repeater-toggle-all">' . rex_escape(rex_i18n::msg('builder_repeater_toggle_all')) . '</button>'
+            . '</div>';
+    }
+
+    /**
+     * Eintrag mit Kopfzeile (Titel, auf/zu, verschieben, löschen) und Registern.
+     *
+     * Die Register kommen ohne IDs aus, damit geklonte Einträge unabhängig bleiben.
+     */
+    protected function renderGroupedItem(string $fieldName, array $fieldConfig, string $baseFieldName, int $index, array $item, bool $collapsed, bool $isTemplate = false): void
+    {
+        $fields = $fieldConfig['fields'] ?? [];
+        $titleField = (string) ($fieldConfig['item_title'] ?? '');
+        $label = (string) ($fieldConfig['item_label'] ?? rex_i18n::rawMsg('builder_repeater_item'));
+        $title = '' !== $titleField && is_scalar($item[$titleField] ?? null) ? trim(strip_tags((string) $item[$titleField])) : '';
+
+        // Felder ohne Register kommen in das erste, sonst gingen ihre Werte beim Speichern verloren
+        $groups = [];
+        $assigned = [];
+        foreach ($fieldConfig['field_groups'] as $key => $group) {
+            $names = array_values(array_filter((array) ($group['fields'] ?? []), static fn ($name): bool => isset($fields[$name]) && !in_array($name, $assigned, true)));
+            if ([] === $names) {
+                continue;
+            }
+            $assigned = array_merge($assigned, $names);
+            $groups[$key] = ['label' => (string) ($group['label'] ?? $key), 'icon' => (string) ($group['icon'] ?? ''), 'fields' => $names];
+        }
+        $rest = array_values(array_diff(array_keys($fields), $assigned));
+        if ([] !== $rest) {
+            $first = array_key_first($groups);
+            if (null === $first) {
+                $groups['_'] = ['label' => $label, 'icon' => '', 'fields' => $rest];
+            } else {
+                $groups[$first]['fields'] = array_merge($groups[$first]['fields'], $rest);
+            }
+        }
+
+        $itemId = ($isTemplate ? 'repeater_item_template_' : 'repeater_item_') . uniqid();
+        $open = !$collapsed || $isTemplate;
+        echo '<div class="repeater-item repeater-item-grouped' . ($isTemplate ? ' repeater-item-template' : '') . ($open ? '' : ' is-collapsed') . '"'
+            . ' data-index="' . $index . '" id="' . $itemId . '" data-title-field="' . rex_escape($titleField) . '" data-item-label="' . rex_escape($label) . '"'
+            . ($isTemplate ? ' style="display:none;"' : '') . '>';
+
+        $up = rex_escape(rex_i18n::msg('builder_repeater_up'));
+        $down = rex_escape(rex_i18n::msg('builder_repeater_down'));
+        $remove = rex_escape(rex_i18n::msg('builder_repeater_remove'));
+        echo '<div class="repeater-head">'
+            . '<button type="button" class="repeater-toggle" aria-expanded="' . ($open ? 'true' : 'false') . '">'
+            . '<i class="fa fa-chevron-down" aria-hidden="true"></i><span class="repeater-number"></span>'
+            . '<span class="repeater-title">' . rex_escape('' !== $title ? $title : $label) . '</span></button>'
+            . '<span class="repeater-actions">'
+            . '<button type="button" class="btn btn-xs btn-default btn-move-up" title="' . $up . '" aria-label="' . $up . '"><i class="fa fa-arrow-up" aria-hidden="true"></i></button>'
+            . '<button type="button" class="btn btn-xs btn-default btn-move-down" title="' . $down . '" aria-label="' . $down . '"><i class="fa fa-arrow-down" aria-hidden="true"></i></button>'
+            . '<button type="button" class="btn btn-xs btn-default btn-remove-repeater" title="' . $remove . '" aria-label="' . $remove . '"><i class="fa fa-trash" aria-hidden="true"></i></button>'
+            . '</span></div>';
+
+        echo '<div class="repeater-body">';
+        if (count($groups) > 1) {
+            echo '<ul class="nav nav-tabs repeater-tabs" role="tablist">';
+            $active = true;
+            foreach ($groups as $key => $group) {
+                echo '<li role="presentation"' . ($active ? ' class="active"' : '') . '><a href="#" role="tab" data-repeater-tab="' . rex_escape((string) $key) . '"'
+                    . ' aria-selected="' . ($active ? 'true' : 'false') . '" tabindex="' . ($active ? '0' : '-1') . '">'
+                    . ('' !== $group['icon'] ? '<i class="fa ' . rex_escape($group['icon']) . '" aria-hidden="true"></i> ' : '') . rex_escape($group['label']) . '</a></li>';
+                $active = false;
+            }
+            echo '</ul>';
+        }
+        $active = true;
+        foreach ($groups as $key => $group) {
+            echo '<div class="repeater-panel' . ($active ? ' active' : '') . '" role="tabpanel" data-repeater-panel="' . rex_escape((string) $key) . '" aria-label="' . rex_escape($group['label']) . '">';
+            $map = [];
+            foreach ($group['fields'] as $name) {
+                $map[$name] = $fields[$name];
+            }
+            FieldRegistry::renderFieldRowsGroup(
+                $map,
+                [],
+                static function (string $subFieldName, array $subFieldConfig) use ($fieldName, $baseFieldName, $index, $item): void {
+                    FieldRegistry::renderField($fieldName . '[' . $index . '][' . $subFieldName . ']', $subFieldConfig, [$baseFieldName => [$index => $item]]);
+                }
+            );
+            echo '</div>';
+            $active = false;
+        }
+        echo '</div></div>';
     }
 
     /**

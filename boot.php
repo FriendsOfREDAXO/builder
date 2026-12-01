@@ -148,6 +148,7 @@ if (rex::isBackend()) {
     ]));
     rex_view::addJsFile($assetUrl('js/mediaplace-bridge.js'));
     rex_view::addJsFile($assetUrl('content-builder.js'));
+    rex_view::addJsFile($assetUrl('js/repeater-groups.js'));
     rex_view::addJsFile($assetUrl('js/element-favorites.js'));
     rex_view::addJsFile($assetUrl('js/media-list.js'));
     rex_view::addJsFile($assetUrl('js/selection-actions.js'));

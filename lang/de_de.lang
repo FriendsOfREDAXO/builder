@@ -107,6 +107,11 @@ builder_framework_bootstrap = Bootstrap
 builder_framework_uikit = UIkit
 builder_framework_plain = Plain HTML
 
+builder_repeater_item = Eintrag
+builder_repeater_count = Einträge:
+builder_repeater_toggle_all = Alle auf / zu
+builder_repeater_up = Nach oben
+builder_repeater_down = Nach unten
 builder_repeater_add = Hinzufügen
 builder_repeater_remove = Entfernen
 
