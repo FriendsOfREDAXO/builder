@@ -8,8 +8,8 @@ if (!rex_addon::get('yform')->isInstalled()) {
     throw new rex_functional_exception('Dieses Addon benötigt das "yform" Addon.');
 }
 
-if (!rex_addon::get('focuspoint')->isInstalled()) {
-    throw new rex_functional_exception('Dieses Addon benötigt das "focuspoint" Addon.');
+if (!rex_addon::get('focuspoint')->isInstalled() && !class_exists('rex_effect_focuspoint_fit')) {
+    throw new rex_functional_exception('Dieses Addon benötigt das "focuspoint" Addon oder ein Addon, das den Effekt "focuspoint_fit" bereitstellt.');
 }
 
 if (rex_addon::get('media_manager')->isAvailable()) {

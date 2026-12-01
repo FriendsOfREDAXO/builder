@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.4.3] - 2026-12-01
+
+### Geändert
+- **focuspoint ist nicht mehr zwingend**: Statt auf das AddOn focuspoint prüfen Installation und Medientyp-Vorschau, ob der Effekt `focuspoint_fit` zur Verfügung steht – auch wenn ihn ein anderes AddOn bereitstellt. Mit focuspoint ändert sich nichts.
+
 ## [1.4.2] - 2026-11-18
 
 ### Behoben
