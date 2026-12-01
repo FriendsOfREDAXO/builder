@@ -4,6 +4,12 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.6.0] - 2026-12-01
+
+### Neu
+- **Extension Point `BUILDER_FIELD_CONFIG`**: Feldkonfiguration eines Elements je Einsatzort anpassen. Parameter: `name` (Feld), `table` (YForm-Tabelle), `element` (Elementtyp). Beispiel: ein anderes TinyMCE-Profil nur für eine bestimmte Tabelle.
+- **Videos in der Vorschau**: `<oembed>`-Videos aus dem Texteditor erscheinen in der Element-Vorschau mit Posterbild (YouTube) bzw. neutralem Platzhalter; vorher waren sie unsichtbar. Es wird kein Player geladen.
+
 ## [1.5.0] - 2026-12-01
 
 ### Neu

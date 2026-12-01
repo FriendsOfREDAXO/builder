@@ -264,6 +264,8 @@ class ContentBuilderApi extends rex_api_function
             return;
         }
 
+        FieldRegistry::setContext(['table' => rex_request::post('table_name', 'string', ''), 'element' => $sliceType]);
+
         // YForm-Formular generieren
         echo '<form class="slice-form">';
 

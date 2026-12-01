@@ -32,6 +32,21 @@ class FieldRegistry
     private static array $fields = [];
 
     /**
+     * Wo das Formular gerade gerendert wird (table = YForm-Tabelle, element = Elementtyp)
+     *
+     * @var array{table?: string, element?: string}
+     */
+    private static array $context = [];
+
+    /**
+     * @param array{table?: string, element?: string} $context
+     */
+    public static function setContext(array $context): void
+    {
+        self::$context = $context;
+    }
+
+    /**
      * @var bool Wurden Standard-Felder bereits geladen?
      */
     private static bool $initialized = false;
@@ -167,6 +182,12 @@ class FieldRegistry
      */
     public static function renderField(string $fieldName, array $fieldConfig, array $sliceData): void
     {
+        // Feldkonfiguration je Einsatzort anpassen, z. B. ein anderes TinyMCE-Profil für eine bestimmte YForm-Tabelle
+        $result = rex_extension::registerPoint(new rex_extension_point('BUILDER_FIELD_CONFIG', $fieldConfig, ['name' => $fieldName] + self::$context));
+        if (is_array($result)) {
+            $fieldConfig = $result;
+        }
+
         $visibleIf = $fieldConfig['visible_if'] ?? null;
         $hasVisibleIf = is_array($visibleIf) && [] !== $visibleIf && empty($fieldConfig['__visible_if_wrapped']);
 

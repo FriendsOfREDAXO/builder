@@ -1762,6 +1762,7 @@
                     slice_type: sliceType,
                     slice_data: sliceData,
                     available_elements: availableElementsRaw,
+                    table_name: String($builder.attr('data-table-name') || ''),
                     owner_has_block_actions: ownerHasBlockActions
                 },
                 dataType: 'html',
@@ -4629,6 +4630,42 @@
 
     window.ContentBuilder = ContentBuilder;
 
+    // Videos aus dem Editor (<oembed url>) in der Element-Vorschau mit Posterbild zeigen.
+    // YouTube liefert ein Standbild über die Video-ID; andere Anbieter behalten den neutralen Platzhalter (CSS).
+    function showVideoPosters(root) {
+        $(root).find('oembed[url]').not('[data-cb-poster]').each(function() {
+            var match = (this.getAttribute('url') || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            this.setAttribute('data-cb-poster', match ? 'youtube' : '');
+            if (!match) {
+                return;
+            }
+            var img = document.createElement('img');
+            img.src = 'https://img.youtube.com/vi/' + match[1] + '/hqdefault.jpg';
+            img.alt = '';
+            img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer';
+            this.appendChild(img);
+        });
+    }
+
+    var posterObserver = window.MutationObserver ? new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.addedNodes.length && mutation.target.nodeType === 1 && $(mutation.target).closest('.slice-edit-form, .tox-tinymce').length === 0) {
+                showVideoPosters(mutation.target);
+            }
+        });
+    }) : null;
+
+    function initVideoPosters($container) {
+        $container.find('.yform-content-builder').addBack('.yform-content-builder').each(function() {
+            showVideoPosters(this);
+            if (posterObserver && !this.cbPosterObserved) {
+                this.cbPosterObserved = true;
+                posterObserver.observe(this, {childList: true, subtree: true});
+            }
+        });
+    }
+
     // REDAXO Backend-Lifecycle: immer ueber rex:ready initialisieren
     $(document).on('rex:ready', function(event, container) {
         // Nur initialisieren, wenn Content Builder im geladenen Container vorhanden ist
@@ -4636,12 +4673,14 @@
         if ($container.find('.yform-content-builder').length > 0 || 
             $container.is('.yform-content-builder')) {
             initContentBuilder();
+            initVideoPosters($container);
         }
     });
 
     $(function() {
         if ($('.yform-content-builder').length > 0) {
             initContentBuilder();
+            initVideoPosters($(document));
         }
     });
 
