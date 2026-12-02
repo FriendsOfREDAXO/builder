@@ -14,6 +14,14 @@ $spacingTop = $elementData['spacing_top'] ?? 'medium';
 $spacingBottom = $elementData['spacing_bottom'] ?? 'medium';
 $scrollAnchor = $elementData['scroll_anchor'] ?? '#';
 
+// UIkit-Stile auf vorhandene Darstellungen abbilden
+if ($style === 'uk_heading_line') {
+    $style = trim($text) !== '' ? 'text' : 'simple';
+} elseif ($style === 'uk_divider_small' || $style === 'uk_divider_vertical') {
+    $style = 'simple';
+    $width = 'narrow';
+}
+
 $classes = [
     'cb-divider',
     'cb-divider-style-' . $style,

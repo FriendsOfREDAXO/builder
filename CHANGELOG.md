@@ -4,6 +4,15 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.9.0] - 2026-12-02
+
+### Neu
+- **Trennelement mit UIkit-Trennern:** Neue Styles „Kurze Linie“ (`uk-divider-small`), „Senkrechte Linie“ (`uk-divider-vertical`) und „Text zwischen Linien“ (`uk-heading-line`). Ausrichtung links, Mitte oder rechts. Abstände nach der UIkit-Skala, neu mit `uk-margin-medium`. Bootstrap- und Plain-Templates bilden die neuen Styles auf vorhandene Darstellungen ab.
+- **Trennelement übersichtlicher:** Icon, Text, Ausrichtung, Farbe, Breite und Scroll-Ziel erscheinen nur bei den Styles, für die sie gelten.
+
+### Geändert
+- **Beschriftungen der Abstände** nennen die tatsächliche UIkit-Klasse statt fester Pixelwerte, die nicht zur UIkit-Ausgabe passten. Werte und Ausgabe bestehender Trennelemente bleiben unverändert (alle bisherigen Kombinationen geprüft).
+
 ## [1.8.1] - 2026-12-01
 
 ### Geändert

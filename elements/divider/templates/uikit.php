@@ -38,6 +38,7 @@ $spacingMapTop = [
     'none' => '',
     'small' => 'uk-margin-small-top',
     'medium' => 'uk-margin-top',
+    'uk_medium' => 'uk-margin-medium-top',
     'large' => 'uk-margin-large-top',
     'xlarge' => 'uk-margin-xlarge-top'
 ];
@@ -45,6 +46,7 @@ $spacingMapBottom = [
     'none' => '',
     'small' => 'uk-margin-small-bottom',
     'medium' => 'uk-margin-bottom',
+    'uk_medium' => 'uk-margin-medium-bottom',
     'large' => 'uk-margin-large-bottom',
     'xlarge' => 'uk-margin-xlarge-bottom'
 ];
@@ -81,7 +83,10 @@ $colorMap = [
 $lineColor = $colorMap[$color] ?? $colorMap['default'];
 
 $wrapperClasses = implode(' ', $marginClasses);
-$needsContainer = ($width !== 'full');
+// UIkit-eigene Trenner bringen ihre Breite selbst mit
+$uikitNative = in_array($style, ['uk_divider_small', 'uk_divider_vertical'], true);
+$needsContainer = ($width !== 'full') && !$uikitNative;
+$alignClass = ['left' => 'uk-text-left', 'right' => 'uk-text-right'][$textPosition] ?? 'uk-text-center';
 
 ?>
 
@@ -146,6 +151,22 @@ $needsContainer = ($width !== 'full');
         </div>
         <?php break;
         
+        case 'uk_divider_small': ?>
+        <div class="<?= $alignClass ?>"><hr class="uk-divider-small"></div>
+        <?php break;
+
+        case 'uk_divider_vertical': ?>
+        <hr class="uk-divider-vertical"<?php if ($textPosition === 'left'): ?> style="margin-left: 0;"<?php elseif ($textPosition === 'right'): ?> style="margin-right: 0;"<?php endif; ?>>
+        <?php break;
+
+        case 'uk_heading_line': ?>
+        <?php if (trim($text) !== ''): ?>
+        <div class="uk-heading-line <?= $alignClass ?>" style="width: <?= $widthStyle ?>;"><span><?= rex_escape($text) ?></span></div>
+        <?php else: ?>
+        <hr class="uk-hr" style="width: <?= $widthStyle ?>;">
+        <?php endif; ?>
+        <?php break;
+
         default: ?>
         <hr class="uk-hr">
         <?php break;
