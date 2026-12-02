@@ -30,11 +30,21 @@ if ($hasThemeBuilder) {
     }
 }
 
+// Abstände: Schlüssel unverändert (bestehende Elemente sehen gleich aus), Namen nach der UIkit-Skala
+$spacingChoices = [
+    'none' => 'Keine',
+    'small' => 'Klein (uk-margin-small)',
+    'medium' => 'Standard (uk-margin)',
+    'uk_medium' => 'Mittel (uk-margin-medium)',
+    'large' => 'Groß (uk-margin-large)',
+    'xlarge' => 'Sehr groß (uk-margin-xlarge)',
+];
+
 return [
     'label' => 'Trennelement',
     'icon' => 'fa fa-minus',
     'description' => 'Trennelement oder Abstandselement mit verschiedenen Styles',
-    'version' => '1.13.0',
+    'version' => '1.14.0',
     'category' => 'layout',
     'settings_modal' => [
         'label' => 'Section-Einstellungen',
@@ -49,44 +59,50 @@ return [
             'label' => 'Style',
             'choices' => [
                 'none' => 'Keine Linie (nur Abstand)',
-                'simple' => 'Einfache Linie',
+                'simple' => 'Einfache Linie (uk-hr)',
                 'double' => 'Doppelte Linie',
                 'dotted' => 'Gepunktet',
                 'dashed' => 'Gestrichelt',
                 'thick' => 'Dicke Linie',
                 'gradient' => 'Farbverlauf',
-                'icon' => 'Linie mit Icon',
+                'icon' => 'Linie mit Icon (uk-divider-icon)',
                 'text' => 'Linie mit Text',
-                'scroll' => 'Scroll-Animation (Chevron)'
+                'scroll' => 'Scroll-Animation (Chevron)',
+                'uk_divider_small' => 'Kurze Linie (uk-divider-small)',
+                'uk_divider_vertical' => 'Senkrechte Linie (uk-divider-vertical)',
+                'uk_heading_line' => 'Text zwischen Linien (uk-heading-line)',
             ],
             'default' => 'simple'
         ],
         'icon' => [
             'type' => 'text',
             'label' => 'Icon Klasse',
-            'notice' => 'Nur bei Style "icon", z.B. fa fa-star',
-            'default' => 'fa fa-star'
+            'notice' => 'z. B. fa fa-star (UIkit zeigt das eigene Trenner-Symbol)',
+            'default' => 'fa fa-star',
+            'visible_if' => ['style' => ['icon']],
         ],
         'text' => [
             'type' => 'text',
             'label' => 'Text',
-            'notice' => 'Nur bei Style "text"'
+            'visible_if' => ['style' => ['text', 'uk_heading_line']],
         ],
         'text_position' => [
             'type' => 'choice',
-            'label' => 'Text Position',
+            'label' => 'Ausrichtung',
             'choices' => [
                 'center' => 'Mitte',
-                'left' => 'Links'
+                'left' => 'Links',
+                'right' => 'Rechts',
             ],
             'default' => 'center',
-            'notice' => 'Position des Textes bei "Linie mit Text"'
+            'visible_if' => ['style' => ['text', 'uk_heading_line', 'uk_divider_small', 'uk_divider_vertical']],
         ],
         'color' => [
             'type' => 'choice',
             'label' => 'Farbe',
             'choices' => $colorOptions,
-            'default' => 'default'
+            'default' => 'default',
+            'visible_if' => ['style' => ['simple', 'double', 'dotted', 'dashed', 'thick', 'gradient', 'text']],
         ],
         'width' => [
             'type' => 'choice',
@@ -97,37 +113,27 @@ return [
                 'medium' => '60%',
                 'narrow' => '40%'
             ],
-            'default' => 'full'
+            'default' => 'full',
+            'visible_if' => ['style' => ['simple', 'double', 'dotted', 'dashed', 'thick', 'gradient', 'icon', 'text', 'uk_heading_line']],
         ],
         'spacing_top' => [
             'type' => 'choice',
             'label' => 'Abstand oben',
-            'choices' => [
-                'none' => 'Keine',
-                'small' => 'Klein (20px)',
-                'medium' => 'Mittel (40px)',
-                'large' => 'Groß (60px)',
-                'xlarge' => 'Extra Groß (80px)'
-            ],
+            'choices' => $spacingChoices,
             'default' => 'medium'
         ],
         'spacing_bottom' => [
             'type' => 'choice',
             'label' => 'Abstand unten',
-            'choices' => [
-                'none' => 'Keine',
-                'small' => 'Klein (20px)',
-                'medium' => 'Mittel (40px)',
-                'large' => 'Groß (60px)',
-                'xlarge' => 'Extra Groß (80px)'
-            ],
+            'choices' => $spacingChoices,
             'default' => 'medium'
         ],
         'scroll_anchor' => [
             'type' => 'text',
             'label' => 'Scroll Ziel-ID',
-            'notice' => 'ID des Elements, zu dem gescrollt werden soll. Nur bei "Scroll-Animation". Z.B. #mein-element',
-            'default' => '#'
+            'notice' => 'ID des Elements, zu dem gescrollt werden soll, z. B. #mein-element',
+            'default' => '#',
+            'visible_if' => ['style' => ['scroll']],
         ]
         ],
         

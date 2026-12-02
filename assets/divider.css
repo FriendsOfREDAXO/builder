@@ -16,8 +16,10 @@
 /* Spacing */
 .cb-divider-spacing-top-small { margin-top: 20px; }
 .cb-divider-spacing-top-medium { margin-top: 40px; }
+.cb-divider-spacing-top-uk_medium { margin-top: 50px; }
 .cb-divider-spacing-top-large { margin-top: 60px; }
 .cb-divider-spacing-bottom-small { margin-bottom: 20px; }
+.cb-divider-spacing-bottom-uk_medium { margin-bottom: 50px; }
 .cb-divider-spacing-bottom-medium { margin-bottom: 40px; }
 .cb-divider-spacing-bottom-large { margin-bottom: 60px; }
 
