@@ -4,6 +4,14 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [1.10.0] - 2026-12-10
+
+### Neu
+- **Dateiliste (`be_media_list`) warnt bei Dateien ohne Titel:** Die Kachel ist markiert („Kein Titel“), unter der Liste steht, welche Dateien betroffen sind. Der Titel ist in der Ausgabe meist der Text des Download-Links.
+- **Auge-Knopf je Datei:** öffnet die Datei in MediaPlace (Detailansicht) bzw. im Medienpool, um Titel und Beschreibung zu ergänzen. Nach dem Schließen aktualisiert sich die Kachel.
+- **Titel und PDF-Vorschau:** Kacheln zeigen den Titel über dem Dateinamen; PDFs bekommen ein Vorschaubild, wenn MediaPlace mit PDF-Vorschau installiert ist.
+- Neue API-Aktion `content_builder&action=media_list_info` (Titel und Vorschau, nur mit Zugriff auf den Medienpool).
+
 ## [1.9.0] - 2026-12-02
 
 ### Neu

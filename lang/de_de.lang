@@ -182,3 +182,6 @@ builder_legacy_empty_kept = Der Text kam leer an, obwohl vorher Inhalt gespeiche
 builder_media_list_add = Dateien auswählen
 builder_media_list_up = Nach vorn
 builder_media_list_down = Nach hinten
+builder_media_list_view = In MediaPlace bzw. im Medienpool öffnen, um Titel und Beschreibung zu bearbeiten
+builder_media_list_no_title = Kein Titel
+builder_media_list_no_title_notice = Ohne Titel: {0}. Bitte Titel ergänzen (optional auch eine Beschreibung): Datei über das Auge öffnen. Der Titel ist der Text des Download-Links.
