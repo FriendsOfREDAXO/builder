@@ -192,3 +192,6 @@ builder_legacy_empty_kept = The text arrived empty although content was stored b
 builder_media_list_add = Choose files
 builder_media_list_up = Move forward
 builder_media_list_down = Move back
+builder_media_list_view = Open in MediaPlace or the media pool to edit title and description
+builder_media_list_no_title = No title
+builder_media_list_no_title_notice = Without a title: {0}. Please add a title (and optionally a description): open the file with the eye button. The title is the text of the download link.

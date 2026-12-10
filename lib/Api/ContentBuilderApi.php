@@ -3,6 +3,7 @@
 namespace FriendsOfREDAXO\Builder\Api;
 
 use FriendsOfREDAXO\Builder\Favorites;
+use FriendsOfREDAXO\Builder\Fields\BeMediaListField;
 use FriendsOfREDAXO\Builder\Fields\FieldRegistry;
 use FriendsOfREDAXO\Builder\Helper;
 use FriendsOfREDAXO\Builder\ModalHelper;
@@ -28,6 +29,7 @@ use rex_file;
  * - render_slice: Rendert ein Element mit Template
  * - load_media_categories: Lädt Medienpool-Kategorien
  * - load_media_list: Lädt Medienliste
+ * - media_list_info: Titel und Vorschau von Dateien für das Feld be_media_list
  * - get_media_preview: Erzeugt Media-Preview HTML
  * 
  * Aufruf: /redaxo/index.php?rex-api-call=content_builder&action=<action>
@@ -80,6 +82,10 @@ class ContentBuilderApi extends rex_api_function
 
             case 'get_media_preview':
                 $this->getMediaPreview();
+                break;
+
+            case 'media_list_info':
+                $this->getMediaListInfo();
                 break;
 
             case 'favorites':
@@ -792,5 +798,28 @@ class ContentBuilderApi extends rex_api_function
         }
 
         rex_response::sendJson(['success' => true, 'html' => $html]);
+    }
+
+    /**
+     * Titel und Vorschaubild von Dateien für das Feld be_media_list (nach der Auswahl oder nach dem Bearbeiten).
+     * Nur lesend; nur für Benutzer mit Zugriff auf den Medienpool.
+     */
+    protected function getMediaListInfo(): void
+    {
+        $user = rex::getUser();
+        $mediaPerm = $user?->getComplexPerm('media');
+        if (null === $user || !($user->isAdmin() || ($mediaPerm instanceof \rex_media_perm && $mediaPerm->hasMediaPerm()))) {
+            rex_response::setStatus(rex_response::HTTP_FORBIDDEN);
+            rex_response::sendJson(['success' => false]);
+            return;
+        }
+
+        $files = array_slice(array_unique(array_filter(array_map('trim', explode(',', rex_request::request('files', 'string', ''))))), 0, 200);
+        $info = [];
+        foreach ($files as $file) {
+            $info[$file] = BeMediaListField::info($file);
+        }
+
+        rex_response::sendJson(['success' => true, 'info' => (object) $info]);
     }
 }

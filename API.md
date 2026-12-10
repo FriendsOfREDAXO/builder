@@ -41,6 +41,7 @@ Der Content Builder nutzt eine dedizierte `rex_api_function` für alle AJAX-Requ
 | `render_slice` | POST | Rendert ein Element mit Template | `slice_type`, `slice_data`, `framework` |
 | `load_media_categories` | POST | Lädt Medienpool-Kategorien | - |
 | `load_media_list` | POST | Lädt Medienliste einer Kategorie | `category_id`, `type` |
+| `media_list_info` | GET | Titel und Vorschaubild von Dateien für das Feld `be_media_list` (nur mit Zugriff auf den Medienpool) | `files` (kommasepariert) |
 | `get_media_preview` | POST | Erzeugt Media-Preview HTML | `media_file`, `types` |
 | `get_element_css` | GET | Liefert gemergtes Element-CSS | `framework`, `elements` |
 
