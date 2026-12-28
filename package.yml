@@ -1,8 +1,11 @@
 package: builder
-version: '1.10.0'
+version: '2.0.0-beta1'
 author: 'Friends of REDAXO'
 supportpage: 'https://klxm.de'
 license: MIT
+
+console_commands:
+    builder:migrate: FriendsOfREDAXO\Builder\Command\MigrateCommand
 
 requires:
     packages:

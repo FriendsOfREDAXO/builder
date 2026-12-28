@@ -80,31 +80,8 @@ final class Favorites
     /** @return array<string, string> Elementschlüssel => Bezeichnung, für die Einstellungen */
     public static function choices(): array
     {
-        $paths = [];
-        if (ElementModeResolver::shouldLoadBundledElements()) {
-            $paths['demo'] = [rex_addon::get('builder')->getPath('elements/')];
-        }
-        $paths['custom'] = ElementModeResolver::getCustomPaths();
-
-        $elements = [];
-        foreach ($paths as $source => $basePaths) {
-            foreach ($basePaths as $basePath) {
-                $basePath = rtrim((string) $basePath, '/\\') . '/';
-                foreach (glob($basePath . '*/config.php') ?: [] as $file) {
-                    Helper::loadElementI18n(dirname($file));
-                    $config = include $file;
-                    if (is_array($config)) {
-                        $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);
-                        $config['_source'] = $source;
-                        $config['key'] = $config['type'] = basename(dirname($file));
-                        $elements[$config['key']] = $config;
-                    }
-                }
-            }
-        }
-
         $choices = [];
-        foreach (ElementModeResolver::filterElementsByEnabledAddons($elements) as $key => $config) {
+        foreach (\FriendsOfREDAXO\Builder\Element\Catalog::all() as $key => $config) {
             $label = trim((string) ($config['label'] ?? ''));
             $choices[(string) $key] = $label !== '' ? $label : (string) $key;
         }

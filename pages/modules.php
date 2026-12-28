@@ -8,53 +8,22 @@
 $addon = rex_addon::get('builder');
 
 /**
- * Liefert den Config-Pfad für einen Element-Key über alle registrierten Element-Pfade.
+ * Definition of an element (classes and folders, also elements the editor does not offer).
+ *
+ * @return array<string, mixed>|null
  */
-function resolveElementConfigPath(string $elementKey): ?string
+function builderElementConfig(string $elementKey): ?array
 {
-    $elementKey = trim($elementKey);
-    if ($elementKey === '') {
-        return null;
-    }
-
-    $paths = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getElementPaths();
-    foreach ($paths as $basePath) {
-        $configPath = rtrim((string) $basePath, '/') . '/' . $elementKey . '/config.php';
-        if (is_file($configPath)) {
-            return $configPath;
-        }
-    }
-
-    return null;
+    return \FriendsOfREDAXO\Builder\Element\Catalog::everything()[trim($elementKey)] ?? null;
 }
 
 /**
- * Lädt Sprachdateien aus allen registrierten Element-Pfaden.
+ * Loads the lang folders of all elements.
  */
 function loadElementLanguageDirectories(): void
 {
-    $paths = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getElementPaths();
-    foreach ($paths as $basePath) {
-        $basePath = rtrim((string) $basePath, '/');
-        if (!is_dir($basePath)) {
-            continue;
-        }
-
-        $dirs = scandir($basePath);
-        if (!is_array($dirs)) {
-            continue;
-        }
-
-        foreach ($dirs as $dir) {
-            if ($dir === '.' || $dir === '..' || str_starts_with($dir, '.')) {
-                continue;
-            }
-
-            $langDir = $basePath . '/' . $dir . '/lang';
-            if (is_dir($langDir)) {
-                \rex_i18n::addDirectory($langDir);
-            }
-        }
+    foreach (\FriendsOfREDAXO\Builder\Element\Catalog::paths() as $elementPath) {
+        \FriendsOfREDAXO\Builder\Element\Catalog::loadLang($elementPath);
     }
 }
 
@@ -80,11 +49,7 @@ function generateModuleCode(string $elementKey, string $framework, int $valueId 
 {
     $frameworkCode = var_export(normalizeFramework($framework), true);
     $config = [];
-    $configPath = resolveElementConfigPath($elementKey);
-    
-    if (file_exists($configPath)) {
-        $config = include $configPath;
-    }
+    $config = builderElementConfig($elementKey) ?? [];
     
     $label = isset($config['label']) ? rex_escape($config['label']) : ucfirst($elementKey);
     
@@ -249,9 +214,9 @@ if (rex_post('update_all_modules', 'bool')) {
                     continue;
                 }
 
-                $configPath = resolveElementConfigPath($elementKey);
+                $elementConfig = builderElementConfig($elementKey);
 
-                if (!file_exists($configPath)) {
+                if (null === $elementConfig) {
                     $skippedModules[] = $moduleName . ' (Config nicht gefunden)';
                     $sql->next();
                     continue;
@@ -366,13 +331,13 @@ if (rex_post('create_modules', 'bool')) {
         
         foreach ($selectedElements as $elementKey) {
             $elementKey = rex_escape($elementKey);
-            $configPath = resolveElementConfigPath($elementKey);
+            $elementConfig = builderElementConfig($elementKey);
             
-            if (!file_exists($configPath)) {
+            if (null === $elementConfig) {
                 continue;
             }
             
-            $config = include $configPath;
+            $config = $elementConfig;
             $label = isset($config['label']) ? $config['label'] : ucfirst($elementKey);
             $moduleKey = 'yfcb_' . $elementKey;
             
@@ -444,63 +409,32 @@ $elementsByCategory = [];
 $elementSourceMeta = [];
 $elementDescriptionMeta = [];
 $elementVersionMeta = [];
-$elementPaths = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getElementPaths();
-$coreElementsPath = realpath(rex_path::addon('builder', 'elements')) ?: '';
-foreach ($elementPaths as $pathKey => $basePath) {
-    $basePath = rtrim((string) $basePath, '/');
-    if (!is_dir($basePath)) {
+foreach (\FriendsOfREDAXO\Builder\Element\Catalog::everything() as $dir => $config) {
+    if (!isset($config['label'])) {
         continue;
     }
 
-    $resolvedBasePath = realpath($basePath) ?: $basePath;
-
-    $dirs = scandir($basePath);
-    if (!is_array($dirs)) {
-        continue;
+    $label = (string) $config['label'];
+    $description = isset($config['description']) ? trim((string) $config['description']) : '';
+    $version = isset($config['version']) ? trim((string) $config['version']) : '';
+    $category = isset($config['category']) ? trim((string) $config['category']) : 'allgemein';
+    if ($category === '' || $category === '-') {
+        $category = 'allgemein';
     }
 
-    foreach ($dirs as $dir) {
-        if ($dir === '.' || $dir === '..' || str_starts_with($dir, '.')) {
-            continue;
-        }
+    $addonKey = (string) ($config['_addon'] ?? '');
+    $elements[$dir] = $label;
+    $elementDescriptionMeta[$dir] = $description;
+    $elementVersionMeta[$dir] = $version;
+    $elementSourceMeta[$dir] = [
+        'is_external' => $addonKey !== 'builder',
+        'source' => $addonKey === 'builder' ? 'core' : $addonKey,
+    ];
 
-        // Ersten Treffer pro Element-Key verwenden (keine Duplikate)
-        if (isset($elements[$dir])) {
-            continue;
-        }
-
-        $configPath = $basePath . '/' . $dir . '/config.php';
-        if (!is_file($configPath)) {
-            continue;
-        }
-
-        $config = include $configPath;
-        if (!is_array($config) || !isset($config['label'])) {
-            continue;
-        }
-
-        $label = (string) $config['label'];
-        $description = isset($config['description']) ? trim((string) $config['description']) : '';
-        $version = isset($config['version']) ? trim((string) $config['version']) : '';
-        $category = isset($config['category']) ? trim((string) $config['category']) : 'allgemein';
-        if ($category === '' || $category === '-') {
-            $category = 'allgemein';
-        }
-
-        $elements[$dir] = $label;
-        $elementDescriptionMeta[$dir] = $description;
-        $elementVersionMeta[$dir] = $version;
-        $isExternal = $coreElementsPath === '' ? $pathKey !== 'core' : ($resolvedBasePath !== $coreElementsPath);
-        $elementSourceMeta[$dir] = [
-            'is_external' => $isExternal,
-            'source' => (string) $pathKey,
-        ];
-
-        if (!isset($elementsByCategory[$category])) {
-            $elementsByCategory[$category] = [];
-        }
-        $elementsByCategory[$category][$dir] = $label;
+    if (!isset($elementsByCategory[$category])) {
+        $elementsByCategory[$category] = [];
     }
+    $elementsByCategory[$category][$dir] = $label;
 }
 
 // Sortiere Elemente

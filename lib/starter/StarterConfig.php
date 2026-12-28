@@ -3,7 +3,6 @@
 namespace FriendsOfREDAXO\Builder\Starter;
 
 use FriendsOfREDAXO\Builder\Config\FrameworkConfig;
-use FriendsOfREDAXO\Builder\Config\ElementRegistry;
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
 
 /**
@@ -25,22 +24,7 @@ class StarterConfig
      */
     public static function getBundledDemoElementKeys(): array
     {
-        try {
-            return ElementRegistry::getBundledElements();
-        } catch (\Exception $e) {
-            // Fallback auf Default wenn Registry nicht erreichbar
-            return [
-                'section',
-                'headline',
-                'divider',
-                'accordion',
-                'starter_headline',
-                'starter_text',
-                'starter_media_split',
-                'starter_cards',
-                'starter_callout',
-            ];
-        }
+        return \FriendsOfREDAXO\Builder\Element\Catalog::bundled();
     }
 
     /**

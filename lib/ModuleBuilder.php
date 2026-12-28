@@ -16,9 +16,8 @@ use rex_response;
 use rex_sql;
 use rex_url;
 use Throwable;
-use FriendsOfREDAXO\Builder\Config\ElementModeResolver;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
-use FriendsOfREDAXO\Builder\Starter\StarterConfig as Config;
 
 class ModuleBuilder
 {
@@ -811,29 +810,7 @@ class ModuleBuilder
     /** @return array<string, array<string, mixed>> */
     protected function getAvailableElements(): array
     {
-        /** @var array<string, array<string, mixed>> $elements */
-        $elements = [];
-        $customPaths = ElementModeResolver::getCustomPaths();
-
-        $demoPath = rex_addon::get('builder')->getPath('elements/');
-        $enableDemoElements = (bool) rex_addon::get('builder')->getConfig('enable_demo_elements', true);
-        if (ElementModeResolver::shouldLoadBundledElements() && $enableDemoElements && is_dir($demoPath)) {
-            $elements = array_replace($elements, $this->loadElementsFromBasePath($demoPath, 'demo'));
-        }
-
-        foreach ($customPaths as $customPath) {
-            $elements = array_replace($elements, $this->loadElementsFromBasePath((string) $customPath, 'custom'));
-        }
-
-        $replaceKeepCoreElements = ElementModeResolver::getReplaceKeepCoreElements();
-        if ($replaceKeepCoreElements !== [] && is_dir($demoPath)) {
-            $elements = array_replace(
-                $elements,
-                $this->loadElementsByKeysFromBasePath($demoPath, $replaceKeepCoreElements, 'demo')
-            );
-        }
-
-        $elements = ElementModeResolver::filterElementsByEnabledAddons($elements);
+        $elements = Catalog::all();
 
         return $this->applyPreventSelfNestingOverrides($this->filterAllowedElements($this->filterHiddenElements($elements)));
     }
@@ -886,102 +863,6 @@ class ModuleBuilder
             }
 
             $elements[$elementKey]['prevent_self_nesting'] = true;
-        }
-
-        return $elements;
-    }
-
-    /** @return array<string, array<string, mixed>> */
-    protected function loadElementsFromBasePath(string $basePath, string $source): array
-    {
-        if (!is_dir($basePath)) {
-            return [];
-        }
-
-        $enableDemoElements = (bool) rex_addon::get('builder')->getConfig('enable_demo_elements', true);
-        $bundledDemoKeys = array_flip(Config::getBundledDemoElementKeys());
-
-        /** @var array<string, array<string, mixed>> $elements */
-        $elements = [];
-        $dirs = scandir($basePath);
-        if (!is_array($dirs)) {
-            return [];
-        }
-
-        foreach ($dirs as $dir) {
-            if ($dir === '.' || $dir === '..') {
-                continue;
-            }
-
-            if ($source === 'demo' && (!$enableDemoElements || !isset($bundledDemoKeys[$dir]))) {
-                continue;
-            }
-
-            $elementPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $dir;
-            $configFile = $elementPath . '/config.php';
-
-            if (!is_dir($elementPath) || !file_exists($configFile)) {
-                continue;
-            }
-
-            Helper::loadElementI18n($elementPath);
-            $config = include $configFile;
-            if (!is_array($config)) {
-                continue;
-            }
-
-            $config['_source'] = $source;
-            $config['_path'] = $elementPath;
-            $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);
-            $config['type'] = $dir;
-            $config['key'] = $dir;
-            $elements[$dir] = $config;
-        }
-
-        return $elements;
-    }
-
-    /**
-     * @param array<int, string> $elementKeys
-     * @return array<string, array<string, mixed>>
-     */
-    protected function loadElementsByKeysFromBasePath(string $basePath, array $elementKeys, string $source): array
-    {
-        if (!is_dir($basePath)) {
-            return [];
-        }
-
-        $requestedKeys = array_flip(array_values(array_unique(array_filter(array_map(
-            static fn ($value) => trim((string) $value),
-            $elementKeys
-        ), static fn (string $value) => $value !== ''))));
-
-        if ($requestedKeys === []) {
-            return [];
-        }
-
-        /** @var array<string, array<string, mixed>> $elements */
-        $elements = [];
-        foreach (array_keys($requestedKeys) as $elementKey) {
-            $elementPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $elementKey;
-            $configFile = $elementPath . '/config.php';
-
-            if (!is_dir($elementPath) || !is_file($configFile)) {
-                continue;
-            }
-
-            Helper::loadElementI18n($elementPath);
-            $config = include $configFile;
-            if (!is_array($config)) {
-                continue;
-            }
-
-            $config['_source'] = $source;
-            $config['_path'] = $elementPath;
-            $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);
-            $config['type'] = $elementKey;
-            $config['key'] = $elementKey;
-            $elements[$elementKey] = $config;
         }
 
         return $elements;
@@ -1342,18 +1223,9 @@ class ModuleBuilder
             return null;
         }
 
-        $templateCandidates = array_values(array_unique([
-            $this->framework,
-            'plain',
-            'uikit',
-            'bootstrap',
-        ]));
-
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                return $candidate;
-            }
+        $template = Catalog::template($sliceType, $this->framework);
+        if (null !== $template) {
+            return $template;
         }
 
         $allTemplateFiles = glob($elementPath . '/templates/*.php');
@@ -1378,20 +1250,7 @@ class ModuleBuilder
     /** @return array<string, mixed>|null */
     protected function loadElementConfig(string $sliceType): ?array
     {
-        $elementPath = $this->getElementPath($sliceType);
-        if ($elementPath === null) {
-            return null;
-        }
-
-        $configFile = $elementPath . '/config.php';
-        if (!file_exists($configFile)) {
-            return null;
-        }
-
-        Helper::loadElementI18n($elementPath);
-        $config = include $configFile;
-
-        return is_array($config) ? $config : null;
+        return Catalog::get($sliceType);
     }
 
     protected function getElementPath(string $elementType): ?string
@@ -1401,8 +1260,7 @@ class ModuleBuilder
             return (string) $availableElements[$elementType]['_path'];
         }
 
-        $fallbackPath = rex_path::addon('builder', 'elements/' . $elementType);
-        return is_dir($fallbackPath) ? $fallbackPath : null;
+        return Catalog::path($elementType);
     }
 
     protected function applyBackendLocale(): void

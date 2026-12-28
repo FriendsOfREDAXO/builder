@@ -8,7 +8,6 @@
 // === PHASE 1: Config-Klassen registrieren ===
 require_once rex_path::addon('builder', 'lib/config/FrameworkConfig.php');
 require_once rex_path::addon('builder', 'lib/config/EditorConfig.php');
-require_once rex_path::addon('builder', 'lib/config/ElementRegistry.php');
 require_once rex_path::addon('builder', 'lib/config/ElementModeResolver.php');
 require_once rex_path::addon('builder', 'lib/config/MediaTypeRegistry.php');
 require_once rex_path::addon('builder', 'lib/config/ThemeProviderBridge.php');
@@ -94,6 +93,19 @@ if (rex::isBackend() && rex_addon::get('focuspoint')->isAvailable()) {
 
         return $subject;
     });
+}
+
+// Block format 2 (uid, module, data, tunes): rewrite content of builder 1.x once, after all addons
+// have registered their elements (tunes are split per element). Format 1 is still read in the meantime.
+if (rex::isBackend() && null !== rex::getUser() && (int) rex_addon::get('builder')->getConfig('data_format', 1) < \FriendsOfREDAXO\Builder\Builder::DATA_FORMAT) {
+    rex_extension::register('PACKAGES_INCLUDED', static function (): void {
+        try {
+            \FriendsOfREDAXO\Builder\Content\Migration::run();
+            rex_addon::get('builder')->setConfig('data_format', \FriendsOfREDAXO\Builder\Builder::DATA_FORMAT);
+        } catch (Throwable $e) {
+            rex_logger::logException($e);
+        }
+    }, rex_extension::LATE);
 }
 
 // Extension Points registrieren

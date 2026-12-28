@@ -225,64 +225,16 @@ if (trim((string) $wrapper_max_width) !== '') {
                     $isSection = ($sliceType === 'section');
                     
                     $addon = rex_addon::get('builder');
-                    $elementPath = '';
-
-                    if (isset($available_elements[$sliceType]['_path']) && is_string($available_elements[$sliceType]['_path'])) {
-                        $candidate = (string) $available_elements[$sliceType]['_path'];
-                        if (is_dir($candidate)) {
-                            $elementPath = $candidate;
-                        }
-                    }
-
-                    if ($elementPath === '') {
-                        $customPaths = rex_extension::registerPoint(new rex_extension_point(
-                            'BUILDER_ELEMENT_PATHS',
-                            ['']
-                        ));
-
-                        foreach ($customPaths as $customPath) {
-                            if ($customPath === '') {
-                                continue;
-                            }
-
-                            $candidate = rtrim($customPath, '/\\') . '/' . $sliceType;
-                            if (is_dir($candidate)) {
-                                $elementPath = $candidate;
-                                break;
-                            }
-                        }
-                    }
-
-                    if ($elementPath === '' && rex_addon::exists('project') && rex_addon::get('project')->isAvailable()) {
-                        $candidate = rex_addon::get('project')->getPath('elements/' . $sliceType);
-                        if (is_dir($candidate)) {
-                            $elementPath = $candidate;
-                        }
-                    }
-
-                    if ($elementPath === '') {
-                        $candidate = $addon->getDataPath('elements/' . $sliceType);
-                        if (is_dir($candidate)) {
-                            $elementPath = $candidate;
-                        }
-                    }
-
-                    if ($elementPath === '') {
-                        $elementPath = $addon->getPath('elements/' . $sliceType);
+                    $elementPath = (string) (\FriendsOfREDAXO\Builder\Element\Catalog::path((string) $sliceType) ?? '');
+                    if ($elementPath !== '') {
+                        \FriendsOfREDAXO\Builder\Element\Catalog::loadLang($elementPath);
                     }
 
                     $sliceToolbarConfig = $available_elements[$sliceType] ?? [];
                     $sliceToolbarLabel = (string) ($sliceToolbarConfig['label'] ?? $sliceType);
                     $sliceToolbarIcon = (string) ($sliceToolbarConfig['icon'] ?? 'fa-cube');
 
-                    $templateFile = '';
-                    foreach ([$framework, 'plain', 'uikit', 'bootstrap'] as $templateName) {
-                        $candidate = $elementPath . '/templates/' . $templateName . '.php';
-                        if (file_exists($candidate)) {
-                            $templateFile = $candidate;
-                            break;
-                        }
-                    }
+                    $templateFile = (string) \FriendsOfREDAXO\Builder\Element\Catalog::template((string) $sliceType, $framework);
                     ?>
                     
                     <div class="content-builder-slice <?= $isSection ? 'is-section' : '' ?> <?= $sliceOnline ? '' : 'is-offline' ?>" 

@@ -2,6 +2,8 @@
 
 namespace FriendsOfREDAXO\Builder;
 
+use FriendsOfREDAXO\Builder\Element\Catalog;
+
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
 use FriendsOfREDAXO\Builder\Fields\FieldRegistry;
 use rex;
@@ -752,21 +754,7 @@ class Module
             return rex::isDebugMode() ? '<div class="alert alert-warning">Element-Pfad nicht gefunden: ' . rex_escape($this->elementType) . '</div>' : '';
         }
         
-        $templateCandidates = array_values(array_unique([
-            $this->framework,
-            'plain',
-            'uikit',
-            'bootstrap',
-        ]));
-
-        $elementFile = '';
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementDir . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                $elementFile = $candidate;
-                break;
-            }
-        }
+        $elementFile = (string) Catalog::template($this->elementType, $this->framework);
 
         if ($elementFile === '') {
             $allTemplateFiles = glob($elementDir . '/templates/*.php');
@@ -810,20 +798,7 @@ class Module
      */
     protected function loadConfig(): array|null
     {
-        $elementDir = $this->resolveElementPath();
-        if ($elementDir === null) {
-            return null;
-        }
-
-        $configFile = $elementDir . '/config.php';
-        
-        if (!file_exists($configFile)) {
-            return null;
-        }
-
-        Helper::loadElementI18n(dirname($configFile));
-
-        return include $configFile;
+        return Catalog::get($this->elementType);
     }
     
     /**
@@ -1124,35 +1099,6 @@ class Module
 
     protected function resolveElementPath(): ?string
     {
-        $customPaths = \rex_extension::registerPoint(new \rex_extension_point(
-            'BUILDER_ELEMENT_PATHS',
-            ['']
-        ));
-
-        foreach ($customPaths as $customPath) {
-            if ($customPath === '') {
-                continue;
-            }
-
-            $elementPath = rtrim($customPath, '/\\') . '/' . $this->elementType;
-            if (is_dir($elementPath)) {
-                return $elementPath;
-            }
-        }
-
-        if (rex_addon::exists('project') && rex_addon::get('project')->isAvailable()) {
-            $projectPath = rex_addon::get('project')->getPath('elements/' . $this->elementType);
-            if (is_dir($projectPath)) {
-                return $projectPath;
-            }
-        }
-
-        $dataPath = rex_addon::get('builder')->getDataPath('elements/' . $this->elementType);
-        if (is_dir($dataPath)) {
-            return $dataPath;
-        }
-
-        $addonPath = rex_addon::get('builder')->getPath('elements/' . $this->elementType);
-        return is_dir($addonPath) ? $addonPath : null;
+        return Catalog::path($this->elementType);
     }
 }
