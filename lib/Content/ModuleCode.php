@@ -29,8 +29,6 @@ final class ModuleCode
              */
             \$builder = Module::createWithValue({$valueId}, null, [
                 'framework' => {$frameworkCode},
-                'label' => rex_i18n::msg('builder_title'),
-                'description' => rex_i18n::msg('builder_intro'),
                 'allowed_elements' => {$allowed},
             ]);
 
