@@ -58,6 +58,12 @@ abstract class Element
         return [];
     }
 
+    /** false hides the element (e.g. a required addon or data source is missing) – like fluid's available() */
+    public static function available(): bool
+    {
+        return true;
+    }
+
     /** Folder of the element: templates/, lang/ and CSS (templates/{framework}.css) live here */
     public static function path(): string
     {

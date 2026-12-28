@@ -97,6 +97,9 @@ final class Catalog
             }
             $path = $class::path();
             self::loadLang($path);
+            if (!$class::available()) {
+                continue;
+            }
             $meta = $class::meta();
             $config = $class::config();
             $config['_source'] = 'class';
