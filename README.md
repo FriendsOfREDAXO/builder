@@ -1,8 +1,20 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/builder/assets/banner.png" alt="builder 2 – Inhalte aus Elementen bauen, vorbereitet auf REDAXO 6 und fluid">
+</p>
+
 # Builder
 
 Page und Contentbuilder für REDAXO. Modular und erweiterbar.
 
 Komplexe Layouts oder Datenstrukturen visuell gestalten. Mit Builder ist das möglich.
+
+> **Builder 2.0 bereitet auf REDAXO 6 / fluid vor und ist nicht kompatibel mit 1.x.**
+> Wer keinen Wechsel zu REDAXO 6 plant, kann bei 1.x bleiben. Für den Umstieg siehe
+> [MIGRATION.md](MIGRATION.md#muss-ich-auf-20-wechseln).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/builder/assets/bubble.png" alt="Builder im Kompaktmodus: der Inhalt sieht aus wie auf der Website, über dem gewählten Element schwebt eine dunkle Werkzeugleiste mit editieren, löschen, Pfeilen und online" width="640">
+</p>
 
 ## Redaktionshilfe
 
@@ -23,13 +35,21 @@ Aus diesen Bausteinen wird der Inhalt Schritt für Schritt aufgebaut.
 
 #### 1. Neues Element hinzufügen
 
-Über das Plus-Symbol kann an der gewünschten Stelle ein neues Element eingefügt werden.
+Über **Element hinzufügen** (hellblaue Leiste unten) oder das Plus in der Kopfzeile eines Elements wird an der gewünschten Stelle ein neues Element eingefügt.
 
 Je nach Konfiguration stehen nur die Elemente zur Auswahl, die für diesen Bereich erlaubt sind.
 
 #### 2. Element bearbeiten
 
-Mit dem Stift-Symbol wird die Bearbeitung eines Elements geöffnet.
+Jedes Element hat eine Kopfzeile wie die Blöcke in REDAXO: links der Name, rechts **editieren**, **löschen**, **online/offline**, Kopieren und die Pfeile. Mit **editieren** wird die Bearbeitung geöffnet; die Kopfzeile bleibt dabei stehen. Offline geschaltete Elemente haben einen gestrichelten Rahmen und eine gedimmte Vorschau.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/builder/assets/leisten.png" alt="Builder mit Kopfzeilen: jedes Element hat links den Namen und rechts editieren, löschen, online, Kopieren und Pfeile; das letzte Element ist offline und gedimmt" width="640">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/FriendsOfREDAXO/builder/assets/bearbeiten.png" alt="Ein Element in Bearbeitung: Felder für Überschrift, Ebene und Text mit Editor, darunter Element speichern, Formular speichern und Abbrechen" width="640">
+</p>
 
 Dort lassen sich zum Beispiel anpassen:
 
@@ -46,15 +66,17 @@ Wichtig: Dadurch ist das Element noch nicht endgültig gespeichert. Dauerhaft ge
 
 #### 3. Reihenfolge ändern
 
-Mit den Pfeilen nach oben und unten können Elemente verschoben werden.
+Mit den Pfeilen in der Kopfzeile werden Elemente nach oben und unten verschoben.
 
 #### 4. Elemente löschen
 
-Mit dem Papierkorb-Symbol wird ein Element entfernt.
+Mit **löschen** wird ein Element entfernt. Mit **online/offline** wird es nur ausgeblendet; offline geschaltete Elemente haben eine graue Kopfzeile.
 
 ### Arbeiten mit Spalten
 
-Das Element **Spalten** enthält eigene Bereiche, in die wiederum weitere Elemente eingefügt werden können.
+Das Element **Spalten-Layout** enthält eigene Bereiche (gestrichelt umrandet), in die wiederum weitere Elemente eingefügt werden können.
+
+In Artikeln mit dem AddOn **fluid_columns** setzt man stattdessen das Buildermodul in eine Spalte. Dort geben die Elemente keinen eigenen Abschnitt aus, und Spalten oder Bühnenbilder stehen nicht zur Auswahl.
 
 Wichtig dabei:
 
@@ -82,7 +104,7 @@ Wichtig dabei:
 
 ### Kompaktmodus
 
-Im Kompaktmodus wird der Builder platzsparender dargestellt. Das ist hilfreich bei langen Inhalten oder vielen verschachtelten Elementen.
+Der Kompaktmodus ist voreingestellt (wie in fluid): Der Inhalt sieht aus wie auf der Website. Fährt man mit der Maus über ein Element oder erreicht es mit der Tabulatortaste, schwebt darüber eine Leiste mit **editieren**, **löschen**, Pfeilen, **online/offline**, Einfügen und Kopieren. Der Schalter **Kompaktmodus** im Kopf des Builders wechselt zur Ansicht mit Kopfzeilen; die Wahl merkt sich der Browser. Die Voreinstellung lässt sich in den Einstellungen ändern.
 
 ### Speichern
 

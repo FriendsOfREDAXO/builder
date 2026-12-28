@@ -36,7 +36,7 @@ if ($required) {
 
 // Kompaktmodus aus Addon-Config laden
 $addon = rex_addon::get('builder');
-if ($addon->getConfig('compact_mode')) {
+if ($addon->getConfig('compact_mode', true)) {
     $fieldClass .= ' compact-mode';
 }
 
@@ -149,26 +149,19 @@ if (trim((string) $wrapper_max_width) !== '') {
     <?php endif; ?>
 
     <?php if (!$legacy_is_active): ?>
-        <div class="alert alert-info yform-cb-start-separator" style="margin-bottom: 12px; border-left: 4px solid #1b809e; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <div>
-                <strong class="yform-cb-start-separator__title"><i class="builder-icon-logo yform-cb-start-logo" aria-hidden="true"></i> Content-Builder-Bereich</strong><br>
-                <span>Ab hier beginnt der modulare Seiteninhalt.</span>
+        <div class="yform-cb-head yform-cb-start-separator">
+            <span class="yform-cb-head__title yform-cb-start-separator__title"><i class="builder-icon-logo yform-cb-start-logo" aria-hidden="true"></i> <?= rex_escape(rex_i18n::msg('builder_area_title')) ?></span>
+            <div class="yform-cb-persist-status is-clean" data-cb-persist-status="clean" role="status" aria-live="polite" title="<?= rex_escape(rex_i18n::msg('builder_slice_persist_hint')) ?>">
+                <span class="yform-cb-persist-row">
+                    <span class="yform-cb-persist-dot" aria-hidden="true"></span>
+                    <span class="yform-cb-persist-text">Alles gespeichert</span>
+                </span>
+                <span class="yform-cb-persist-hint sr-only"><?= rex_escape(rex_i18n::msg('builder_slice_persist_hint')) ?></span>
             </div>
-            <label style="display:flex; align-items:center; gap:6px; margin:0; font-weight:normal; white-space:nowrap; cursor:pointer; flex-shrink:0;">
-                <input type="checkbox" id="cb-compact-toggle-<?= rex_escape($field_id) ?>" style="cursor:pointer;" />
-                <span style="font-size:13px;"><?= rex_i18n::msg('builder_compact_mode') ?></span>
+            <label class="yform-cb-compact-toggle" for="cb-compact-toggle-<?= rex_escape($field_id) ?>">
+                <input type="checkbox" id="cb-compact-toggle-<?= rex_escape($field_id) ?>" />
+                <span><?= rex_i18n::msg('builder_compact_mode') ?></span>
             </label>
-        </div>
-
-        <div class="yform-cb-persist-status is-clean" data-cb-persist-status="clean" style="margin-bottom: 12px;">
-            <div class="yform-cb-persist-row">
-                <span class="yform-cb-persist-dot" aria-hidden="true"></span>
-                <strong class="yform-cb-persist-text">Alle Änderungen sind im Datensatz gespeichert.</strong>
-            </div>
-            <div class="yform-cb-persist-hint">
-                <i class="fa fa-info-circle" aria-hidden="true"></i>
-                <span><?= rex_escape(rex_i18n::msg('builder_slice_persist_hint')) ?></span>
-            </div>
         </div>
     <?php endif; ?>
     
@@ -211,7 +204,7 @@ if (trim((string) $wrapper_max_width) !== '') {
         </div>
     <?php endif; ?>
 
-    <div class="content-builder-slices"<?= $modernHiddenStyle ?>>
+    <div class="content-builder-slices" data-empty-text="<?= rex_escape(rex_i18n::msg('builder_empty_hint')) ?>"<?= $modernHiddenStyle ?>>
             <?php if (!empty($builderValue)): ?>
                 <?php foreach ($builderValue as $index => $slice): ?>
                     <?php
@@ -225,64 +218,16 @@ if (trim((string) $wrapper_max_width) !== '') {
                     $isSection = ($sliceType === 'section');
                     
                     $addon = rex_addon::get('builder');
-                    $elementPath = '';
-
-                    if (isset($available_elements[$sliceType]['_path']) && is_string($available_elements[$sliceType]['_path'])) {
-                        $candidate = (string) $available_elements[$sliceType]['_path'];
-                        if (is_dir($candidate)) {
-                            $elementPath = $candidate;
-                        }
-                    }
-
-                    if ($elementPath === '') {
-                        $customPaths = rex_extension::registerPoint(new rex_extension_point(
-                            'BUILDER_ELEMENT_PATHS',
-                            ['']
-                        ));
-
-                        foreach ($customPaths as $customPath) {
-                            if ($customPath === '') {
-                                continue;
-                            }
-
-                            $candidate = rtrim($customPath, '/\\') . '/' . $sliceType;
-                            if (is_dir($candidate)) {
-                                $elementPath = $candidate;
-                                break;
-                            }
-                        }
-                    }
-
-                    if ($elementPath === '' && rex_addon::exists('project') && rex_addon::get('project')->isAvailable()) {
-                        $candidate = rex_addon::get('project')->getPath('elements/' . $sliceType);
-                        if (is_dir($candidate)) {
-                            $elementPath = $candidate;
-                        }
-                    }
-
-                    if ($elementPath === '') {
-                        $candidate = $addon->getDataPath('elements/' . $sliceType);
-                        if (is_dir($candidate)) {
-                            $elementPath = $candidate;
-                        }
-                    }
-
-                    if ($elementPath === '') {
-                        $elementPath = $addon->getPath('elements/' . $sliceType);
+                    $elementPath = (string) (\FriendsOfREDAXO\Builder\Element\Catalog::path((string) $sliceType) ?? '');
+                    if ($elementPath !== '') {
+                        \FriendsOfREDAXO\Builder\Element\Catalog::loadLang($elementPath);
                     }
 
                     $sliceToolbarConfig = $available_elements[$sliceType] ?? [];
                     $sliceToolbarLabel = (string) ($sliceToolbarConfig['label'] ?? $sliceType);
                     $sliceToolbarIcon = (string) ($sliceToolbarConfig['icon'] ?? 'fa-cube');
 
-                    $templateFile = '';
-                    foreach ([$framework, 'plain', 'uikit', 'bootstrap'] as $templateName) {
-                        $candidate = $elementPath . '/templates/' . $templateName . '.php';
-                        if (file_exists($candidate)) {
-                            $templateFile = $candidate;
-                            break;
-                        }
-                    }
+                    $templateFile = (string) \FriendsOfREDAXO\Builder\Element\Catalog::template((string) $sliceType, $framework);
                     ?>
                     
                     <div class="content-builder-slice <?= $isSection ? 'is-section' : '' ?> <?= $sliceOnline ? '' : 'is-offline' ?>" 

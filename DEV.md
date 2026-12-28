@@ -175,7 +175,7 @@ Hinweis:
 6. [Eigene Elemente erstellen](#eigene-elemente-erstellen)
 7. [Editor-Profile Setup](#editor-profile-setup)
 8. [Element-Pfade registrieren](#element-pfade-registrieren)
-9. [TemplateEngine nutzen](#templateengine-nutzen)
+9. [Templates finden](#templates-finden)
 10. [Best Practices](#best-practices)
 11. [Häufige Fragen](#häufige-fragen)
 
@@ -212,7 +212,7 @@ Extension Points (Framework-Optionen, Profiles)
   ↓
 Config-Klassen (FrameworkConfig, EditorConfig)
   ↓
-Rendering (TemplateEngine → Framework-Dispatch)
+Rendering (Catalog::template → Framework-Dispatch)
   ↓
 Frontend Output
 ```
@@ -767,58 +767,18 @@ $all = EditorConfig::getElementProfiles();
 // => ['starter_text' => 'default', ...]
 ```
 
-### ElementRegistry
+### Element\Catalog
 
 ```php
-use FriendsOfREDAXO\Builder\Config\ElementRegistry;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 
-// Alle bundled Elements
-$bundled = ElementRegistry::getBundledElements();
-// => ['section', 'headline', 'starter_text', ...]
-
-// Prüfen ob bundled
-if (ElementRegistry::isBundledElement('starter_text')) {
-    echo 'Ist bundled';
-}
-
-// Alle registrierten Pfade
-$paths = ElementRegistry::getElementPaths();
-// => ['core' => '/path/...', 'klxm_elements' => '/path/...', ...]
-
-// Elemente aus Pfad auflisten
-$klxmElements = ElementRegistry::getElementsFromPath('klxm_elements');
-// => ['cards', 'hero_banner', ...]
-
-// Alle verfügbaren Elemente (bundled + extern)
-$all = ElementRegistry::getAllElements();
-
-// Element-Konfiguration laden
-$config = ElementRegistry::getElementConfig('starter_text');
-// => ['label' => 'Text', 'icon' => 'fa-...', 'fields' => [...]]
-```
-
-### TemplateEngine
-
-```php
-use FriendsOfREDAXO\Builder\TemplateEngine;
-
-// Template mit Framework rendern
-$html = TemplateEngine::render('wrapper', [
-    'content' => 'Hallo Welt',
-    'bg' => 'uk-background-primary'
-], 'uikit');
-
-// Fragment rendern
-$html = TemplateEngine::renderFragment('ycb_elements/wrapper', $data, 'bootstrap');
-
-// Prüfen ob Template existiert
-if (TemplateEngine::hasTemplate('cards', 'tailwind')) {
-    $html = TemplateEngine::render('cards', $data, 'tailwind');
-}
-
-// Verfügbare Frameworks
-$frameworks = TemplateEngine::getAvailableFrameworks();
-// => ['uikit', 'bootstrap', 'plain']
+Catalog::all();                        // angebotene Elemente (key => Definition)
+Catalog::everything();                 // alle gefundenen, auch nicht angebotene
+Catalog::bundled();                    // mitgelieferte Element-Keys
+Catalog::get('starter_text');          // ['label' => 'Text', 'icon' => 'fa-...', 'fields' => [...]]
+Catalog::path('starter_text');         // Ordner des Elements
+Catalog::paths();                      // key => Ordner aller Elemente
+Catalog::template('cards', 'uikit');   // Template-Datei mit Fallback plain → uikit → bootstrap
 ```
 
 ---
@@ -1155,36 +1115,19 @@ rex_extension::register('BUILDER_ELEMENT_MODE', static function (): string {
 
 ---
 
-## TemplateEngine nutzen
-
-### Direkt in Templates
+## Templates finden
 
 ```php
 <?php
-use FriendsOfREDAXO\Builder\TemplateEngine;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 
-// Auto-Fallback zum bestmöglichen Framework
-$html = TemplateEngine::render('wrapper', $data, 'tailwind');
-// Falls tailwind.php nicht existiert → bootstrap.php → uikit.php → plain.php
+// Template eines Elements mit Fallback: tailwind.php → plain.php → uikit.php → bootstrap.php
+$file = Catalog::template('cards', 'tailwind');
 
-// Fragment aus builder nutzen
-$html = TemplateEngine::renderFragment('ycb_elements/wrapper', $data, 'uikit');
-?>
-```
-
-### Mit Fallback-Logik
-
-```php
-<?php
-use FriendsOfREDAXO\Builder\TemplateEngine;
-
-// Render mit Default-Fallback
-$framework = $GLOBALS['framework'] ?? 'uikit';
-$template = TemplateEngine::hasTemplate('cards', $framework) 
-    ? TemplateEngine::render('cards', $data, $framework)
-    : TemplateEngine::render('cards', $data, 'plain');
-
-echo $template;
+// Fragmente des Builders direkt nutzen
+$wrapper = new rex_fragment();
+$wrapper->setVar('enable_section', true, false);
+echo $wrapper->parse('ycb_elements/wrapper.php');
 ?>
 ```
 
@@ -1210,7 +1153,7 @@ $backgrounds = FrameworkConfig::getBackgroundChoices('uikit');
 // → Erlaubt Extension Point Überrides
 ```
 
-### 2. Element-Registry für Pfade nutzen
+### 2. Den Katalog für Elemente nutzen
 
 ❌ **Falsch:**
 ```php
@@ -1222,25 +1165,26 @@ $elementPaths = [
 
 ✅ **Richtig:**
 ```php
-use FriendsOfREDAXO\Builder\Config\ElementRegistry;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 
-$paths = ElementRegistry::getElementPaths();
-// → Dynamisch, Extension Point aware, skalierbar
+$path = Catalog::path('cards');
+$file = Catalog::template('cards', $framework);
+// → Klassen und Ordner, Extension Point aware, mit Fallbacks
 ```
 
-### 3. TemplateEngine für Rendering nutzen
+### 3. Blocklisten nicht selbst parsen
 
 ❌ **Falsch:**
 ```php
-$html = file_get_contents("templates/$framework.php");
+foreach (json_decode($json, true) as $slice) { $type = $slice['type']; }
 ```
 
 ✅ **Richtig:**
 ```php
-use FriendsOfREDAXO\Builder\TemplateEngine;
+use FriendsOfREDAXO\Builder\Content\BlockData;
 
-$html = TemplateEngine::render('element', $data, $framework);
-// → Sicherer, mit Fallbacks, Framework-aware
+foreach (BlockData::decode($json) as $block) { $type = $block['module']; }
+// → liest Format 1 und 2
 ```
 
 ### 4. Extension Points für Customization
@@ -1297,19 +1241,19 @@ $classes = $prefix . $elementData['padding'];
 
 3. **Nutze Config-Klassen** in config.php statt Hardcoding
 
-4. **Registriere Element-Pfade** (ElementRegistry Extension Point)
+4. **Registriere Element-Klassen** (`Catalog::register()`) oder Element-Pfade (`BUILDER_ELEMENT_PATHS`)
 
 ### Kann ich mehrere Framework-Templates gleichzeitig nutzen?
 
-Ja! TemplateEngine lädt automatisch das beste verfügbare Template:
+Ja! `Catalog::template()` lädt automatisch das beste verfügbare Template:
 1. Exaktes Framework-Match (z.B. tailwind.php)
-2. Fallback Bootstrap (bootstrap.php)
+2. Fallback Plain (plain.php)
 3. Fallback UIkit (uikit.php)
-4. Fallback Plain (plain.php)
+4. Fallback Bootstrap (bootstrap.php)
 
 ### Wie überschreibe ich Bundled-Elemente?
 
-Nutze die ElementRegistry:
+Über den Extension Point `BUILDER_BUNDLED_ELEMENTS`:
 ```php
 rex_extension::register(
     'BUILDER_BUNDLED_ELEMENTS',

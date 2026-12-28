@@ -264,6 +264,9 @@ if ($media !== '') {
 
 ## Modul-Einsatz
 
+Elemente laufen in Artikeln über das **Buildermodul** (ein Modul für alle Elemente). Unter
+**Builder → Module** das Modul anlegen und `teaser_text` bei den erlaubten Elementen anhaken. Der erzeugte Code:
+
 Input:
 
 ```php
@@ -271,7 +274,7 @@ Input:
 
 use FriendsOfREDAXO\Builder\Module;
 
-echo Module::createByValueId('teaser_text', 1, 'bootstrap')->renderInput();
+echo Module::createWithValue(1, null, ['framework' => 'bootstrap'])->getEditor();
 ```
 
 Output:
@@ -281,8 +284,14 @@ Output:
 
 use FriendsOfREDAXO\Builder\Module;
 
-echo Module::createByValueId('teaser_text', 1, 'bootstrap')->renderOutput();
+$slice = $this->getCurrentSlice();
+echo Module::createWithValue(1, $slice->getValue(1), [
+    'framework' => 'bootstrap',
+    'context' => $this,
+])->renderOutput();
 ```
+
+In Spalten (fluid_columns) setzt man dasselbe Modul in die Spalte.
 
 ## YForm-Einsatz
 

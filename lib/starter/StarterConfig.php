@@ -3,44 +3,28 @@
 namespace FriendsOfREDAXO\Builder\Starter;
 
 use FriendsOfREDAXO\Builder\Config\FrameworkConfig;
-use FriendsOfREDAXO\Builder\Config\ElementRegistry;
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
 
 /**
  * Konfigurationshelfer ausschließlich für die mitgelieferten Starter/Demo-Elemente.
  * Delegiert Framework-spezifische Optionen an FrameworkConfig.
- * Für produktive Projekte: Nutze FrameworkConfig / ElementRegistry direkt.
+ * Für produktive Projekte: Nutze FrameworkConfig / Element\Catalog direkt.
  *
- * @deprecated 3.1.0 Nutze FrameworkConfig und ElementRegistry stattdessen
+ * @deprecated 3.1.0 Nutze FrameworkConfig und Element\Catalog stattdessen
  */
 class StarterConfig
 {
     private static ?bool $hasUikitThemeBuilder = null;
 
     /**
-     * Liefert bundled Elements aus der ElementRegistry
+     * Liefert bundled Elements aus dem Element-Katalog
      * Fallback auf Hard-coded Default falls nicht verfügbar
      *
      * @return array<int, string>
      */
     public static function getBundledDemoElementKeys(): array
     {
-        try {
-            return ElementRegistry::getBundledElements();
-        } catch (\Exception $e) {
-            // Fallback auf Default wenn Registry nicht erreichbar
-            return [
-                'section',
-                'headline',
-                'divider',
-                'accordion',
-                'starter_headline',
-                'starter_text',
-                'starter_media_split',
-                'starter_cards',
-                'starter_callout',
-            ];
-        }
+        return \FriendsOfREDAXO\Builder\Element\Catalog::bundled();
     }
 
     /**

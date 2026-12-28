@@ -2,6 +2,8 @@
 
 namespace FriendsOfREDAXO\Builder\Api;
 
+use FriendsOfREDAXO\Builder\Element\Catalog;
+
 use FriendsOfREDAXO\Builder\Favorites;
 use FriendsOfREDAXO\Builder\Fields\BeMediaListField;
 use FriendsOfREDAXO\Builder\Fields\FieldRegistry;
@@ -171,58 +173,7 @@ class ContentBuilderApi extends rex_api_function
      */
     protected function getResolvedElementPaths(): array
     {
-        $sources = [];
-
-        $customPaths = \rex_extension::registerPoint(new \rex_extension_point(
-            'BUILDER_ELEMENT_PATHS',
-            ['']
-        ));
-        foreach ((array) $customPaths as $customPath) {
-            $path = rtrim((string) $customPath, '/\\');
-            if ($path !== '' && is_dir($path)) {
-                $sources[] = $path;
-            }
-        }
-
-        $projectPath = rex_addon::get('project')->getPath('elements');
-        if (is_dir($projectPath)) {
-            $sources[] = rtrim($projectPath, '/\\');
-        }
-
-        $dataPath = rex_addon::get('builder')->getDataPath('elements');
-        if (is_dir($dataPath)) {
-            $sources[] = rtrim($dataPath, '/\\');
-        }
-
-        $addonPath = rex_addon::get('builder')->getPath('elements');
-        if (is_dir($addonPath)) {
-            $sources[] = rtrim($addonPath, '/\\');
-        }
-
-        $resolved = [];
-        foreach ($sources as $sourcePath) {
-            $entries = scandir($sourcePath);
-            if (!is_array($entries)) {
-                continue;
-            }
-
-            foreach ($entries as $entry) {
-                if ($entry === '.' || $entry === '..') {
-                    continue;
-                }
-
-                $elementPath = $sourcePath . '/' . $entry;
-                if (!is_dir($elementPath) || isset($resolved[$entry])) {
-                    continue;
-                }
-
-                $resolved[$entry] = $elementPath;
-            }
-        }
-
-        ksort($resolved);
-
-        return $resolved;
+        return Catalog::paths();
     }
 
     /**
@@ -280,16 +231,13 @@ class ContentBuilderApi extends rex_api_function
         $sliceType = rex_request::post('slice_type', 'string');
         $sliceData = rex_request::post('slice_data', 'array', []);
 
-        $elementPath = $this->getElementPath($sliceType);
-        Helper::loadElementI18n($elementPath);
-        $configFile = $elementPath . '/config.php';
+        $config = Catalog::get($sliceType);
+        $elementPath = (string) Catalog::path($sliceType);
 
-        if (!file_exists($configFile)) {
+        if (null === $config) {
             echo '<div class="alert alert-danger">Element-Konfiguration nicht gefunden: ' . rex_escape($sliceType) . '</div>';
             return;
         }
-
-        $config = include $configFile;
 
         if (!isset($config['fields']) || !is_array($config['fields'])) {
             echo '<div class="alert alert-danger">Element-Konfiguration fehlerhaft: ' . rex_escape($sliceType) . '</div>';
@@ -391,21 +339,7 @@ class ContentBuilderApi extends rex_api_function
         $elementPath = $this->getElementPath($sliceType);
         Helper::loadElementI18n($elementPath);
 
-        $templateCandidates = [
-            $framework,
-            'plain',
-            'uikit',
-            'bootstrap',
-        ];
-
-        $templateFile = '';
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                $templateFile = $candidate;
-                break;
-            }
-        }
+        $templateFile = (string) Catalog::template($sliceType, $framework);
 
         if ($templateFile !== '') {
             $elementData = $sliceData;
@@ -428,17 +362,7 @@ class ContentBuilderApi extends rex_api_function
             }
 
             if ($available_elements === []) {
-                $elementKeys = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getAllElements();
-                foreach ($elementKeys as $key) {
-                    $config = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getElementConfig($key);
-                    if ($config === null) {
-                        continue;
-                    }
-
-                    $config['type'] = $key;
-                    $config['key'] = $key;
-                    $available_elements[$key] = $config;
-                }
+                $available_elements = Catalog::all();
             }
 
             $groupedAvailableElements = [];
@@ -488,36 +412,7 @@ class ContentBuilderApi extends rex_api_function
      */
     protected function getElementPath(string $elementType): string
     {
-        $customPaths = \rex_extension::registerPoint(new \rex_extension_point(
-            'BUILDER_ELEMENT_PATHS',
-            ['']
-        ));
-
-        foreach ($customPaths as $customPath) {
-            if ($customPath === '') {
-                continue;
-            }
-
-            $elementPath = rtrim($customPath, '/\\') . '/' . $elementType;
-            if (is_dir($elementPath)) {
-                return $elementPath;
-            }
-        }
-
-        // Zuerst in project/elements suchen (Override)
-        $projectPath = rex_addon::get('project')->getPath('elements/' . $elementType);
-        if (is_dir($projectPath)) {
-            return $projectPath;
-        }
-
-        // Dann in data/addons/builder/elements (User-Override)
-        $dataPath = rex_addon::get('builder')->getDataPath('elements/' . $elementType);
-        if (is_dir($dataPath)) {
-            return $dataPath;
-        }
-
-        // Standard: Addon-Pfad
-        return rex_addon::get('builder')->getPath('elements/' . $elementType);
+        return (string) Catalog::path($elementType);
     }
 
     /**

@@ -1,0 +1,744 @@
+/**
+ * Builder 2: slices in the REDAXO core panel look (as in fluid / core slices).
+ * Header with title left and core buttons right, white body, "add" bar like
+ * .rex-slice-select. Loaded after content-builder.css and content-builder-dark.css.
+ * The classes are set by ContentBuilder.decorateToolbar().
+ */
+
+.yform-content-builder {
+    --cb-panel-border: #dfe3e9;
+    --cb-panel-bg: #fff;
+    --cb-head-bg: #dfe3e9;
+    --cb-head-color: #324050;
+    --cb-head-offline-bg: #707d8f;
+    --cb-head-offline-color: rgba(255, 255, 255, 0.9);
+    --cb-btn-bg: #fff;
+    --cb-btn-border: #c1c9d4;
+    --cb-btn-color: #324050;
+    --cb-btn-hover: #dbdee4;
+    --cb-edit-bg: #5bb585;
+    --cb-edit-hover: #45986c;
+    --cb-delete-bg: #d9534f;
+    --cb-delete-hover: #c9302c;
+    --cb-online: #12b55e;
+    --cb-offline: #d9534f;
+    --cb-add-bg: #dbedf7;
+    --cb-add-hover: #cee7f4;
+    --cb-add-color: #4b9ad9;
+    --cb-section-accent: #4b9ad9;
+}
+
+body.rex-theme-dark .yform-content-builder {
+    --cb-panel-border: #151c22;
+    --cb-panel-bg: #202b35;
+    --cb-head-bg: #151c22;
+    --cb-head-color: rgba(255, 255, 255, 0.75);
+    --cb-head-offline-bg: #2e3b4a;
+    --cb-head-offline-color: rgba(255, 255, 255, 0.45);
+    --cb-btn-bg: rgba(46, 59, 74, 0.8);
+    --cb-btn-border: rgba(30, 39, 49, 0.8);
+    --cb-btn-color: rgba(255, 255, 255, 0.75);
+    --cb-btn-hover: rgba(62, 79, 99, 0.8);
+    --cb-edit-bg: #0d6a38;
+    --cb-edit-hover: #0a5530;
+    --cb-delete-bg: #801919;
+    --cb-delete-hover: #661414;
+    --cb-online: #07a651;
+    --cb-offline: #e0332e;
+    --cb-add-bg: #213c51;
+    --cb-add-hover: #1c4260;
+    --cb-add-color: rgba(255, 255, 255, 0.75);
+    --cb-section-accent: #409be4;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .yform-content-builder {
+        --cb-panel-border: #151c22;
+        --cb-panel-bg: #202b35;
+        --cb-head-bg: #151c22;
+        --cb-head-color: rgba(255, 255, 255, 0.75);
+        --cb-head-offline-bg: #2e3b4a;
+        --cb-head-offline-color: rgba(255, 255, 255, 0.45);
+        --cb-btn-bg: rgba(46, 59, 74, 0.8);
+        --cb-btn-border: rgba(30, 39, 49, 0.8);
+        --cb-btn-color: rgba(255, 255, 255, 0.75);
+        --cb-btn-hover: rgba(62, 79, 99, 0.8);
+        --cb-edit-bg: #0d6a38;
+        --cb-edit-hover: #0a5530;
+        --cb-delete-bg: #801919;
+        --cb-delete-hover: #661414;
+        --cb-online: #07a651;
+        --cb-offline: #e0332e;
+        --cb-add-bg: #213c51;
+        --cb-add-hover: #1c4260;
+        --cb-add-color: rgba(255, 255, 255, 0.75);
+        --cb-section-accent: #409be4;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Slice = panel
+   --------------------------------------------------------------------------- */
+
+.yform-content-builder .content-builder-slice:has(> .cb-panel-heading),
+.yform-content-builder .content-builder-slice:has(> .cb-panel-heading):hover {
+    margin-bottom: 15px;
+    border: 1px solid var(--cb-panel-border);
+    border-radius: 0;
+    background: var(--cb-panel-bg);
+    background-image: none;
+    box-shadow: none;
+}
+
+.yform-content-builder .content-builder-slice.is-section:has(> .cb-panel-heading) {
+    border-left: 3px solid var(--cb-section-accent);
+}
+
+/* no OFFLINE badge, the header shows the state as in core */
+.yform-content-builder .content-builder-slice.is-offline:has(> .cb-panel-heading)::before {
+    content: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Header (was the hover toolbar)
+   --------------------------------------------------------------------------- */
+
+.yform-content-builder .content-builder-slice > .slice-toolbar.cb-panel-heading {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 10px 6px 15px;
+    border-radius: 0;
+    background: var(--cb-head-bg);
+    color: var(--cb-head-color);
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    pointer-events: auto;
+}
+
+/* offline: calm instead of the dark core header – same header, muted label,
+   dashed frame and dimmed preview; the red "offline" button tells the state */
+body .yform-content-builder .content-builder-slice.is-offline:has(> .cb-panel-heading) {
+    border-style: dashed;
+    border-color: var(--cb-btn-border);
+    background: var(--cb-panel-bg);
+    background-image: none;
+}
+
+.yform-content-builder .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading {
+    background: var(--cb-head-bg);
+    color: var(--cb-head-color);
+}
+
+.yform-content-builder .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading .slice-label {
+    opacity: 0.65;
+    font-style: italic;
+}
+
+.yform-content-builder .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-rendered {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+}
+
+/* nested parent toolbars stay visible (rule in content-builder.css hides them) */
+.yform-content-builder .content-builder-slice:has(.content-builder-slice:hover) > .slice-toolbar.cb-panel-heading {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .slice-label {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border-radius: 0;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .slice-label i {
+    margin-right: 6px;
+    opacity: 0.6;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading > .btn-group {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* buttons: core look */
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn {
+    margin: 0;
+    padding: 1px 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    border: 1px solid var(--cb-btn-border);
+    border-radius: 0;
+    background: var(--cb-btn-bg);
+    color: var(--cb-btn-color);
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn:hover,
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn:focus {
+    background: var(--cb-btn-hover);
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn-group > .btn + .btn {
+    margin-left: -1px;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.btn-edit {
+    background: var(--cb-edit-bg);
+    border-color: var(--cb-edit-bg);
+    color: #fff;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.btn-edit:hover,
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.btn-edit:focus {
+    background: var(--cb-edit-hover);
+    border-color: var(--cb-edit-hover);
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.btn-delete {
+    background: var(--cb-delete-bg);
+    border-color: var(--cb-delete-bg);
+    color: #fff;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.btn-delete:hover,
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.btn-delete:focus {
+    background: var(--cb-delete-hover);
+    border-color: var(--cb-delete-hover);
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.rex-online {
+    color: var(--cb-online);
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn.rex-offline {
+    color: var(--cb-offline);
+}
+
+.yform-content-builder .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading .btn-slice-toggle-online {
+    background: var(--cb-btn-bg);
+    border-color: var(--cb-btn-border);
+}
+
+/* text buttons: hide the old icons */
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn-edit > i,
+.yform-content-builder .slice-toolbar.cb-panel-heading .btn-delete > i,
+.yform-content-builder .slice-toolbar.cb-panel-heading .cb-btn-online > i {
+    display: none;
+}
+
+/* insert button ("+") right before the actions */
+.yform-content-builder .slice-toolbar.cb-panel-heading > .btn-group-insert {
+    order: 1;
+}
+
+.yform-content-builder .slice-toolbar.cb-panel-heading > .cb-grp-main { order: 2; }
+.yform-content-builder .slice-toolbar.cb-panel-heading > .cb-grp-state { order: 3; }
+.yform-content-builder .slice-toolbar.cb-panel-heading > .cb-grp-copy { order: 4; }
+.yform-content-builder .slice-toolbar.cb-panel-heading > .cb-grp-move { order: 5; }
+
+.yform-content-builder .slice-toolbar.cb-panel-heading .dropdown-menu {
+    right: 0;
+    left: auto;
+}
+
+/* while editing inline: header stays, actions are hidden */
+.yform-content-builder .content-builder-slice.cb-is-editing > .slice-toolbar.cb-panel-heading > .btn-group,
+.yform-content-builder .content-builder-slice.cb-is-editing > .slice-toolbar.cb-panel-heading > .btn {
+    display: none;
+}
+
+/* body */
+.yform-content-builder .content-builder-slice:has(> .cb-panel-heading) > .slice-rendered {
+    padding: 15px;
+}
+
+.yform-content-builder .content-builder-slice:has(> .cb-panel-heading) > .slice-edit-form {
+    padding: 15px;
+}
+
+/* ---------------------------------------------------------------------------
+   "Element hinzufügen" like .rex-slice-select
+   --------------------------------------------------------------------------- */
+
+.yform-content-builder .content-builder-add > .btn-group > .btn-default.dropdown-toggle,
+.yform-content-builder .column-add-slice > .btn-default.dropdown-toggle {
+    background: var(--cb-add-bg);
+    border-color: var(--cb-add-bg);
+    border-radius: 0;
+    color: var(--cb-add-color);
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.yform-content-builder .content-builder-add > .btn-group > .btn-default.dropdown-toggle:hover,
+.yform-content-builder .column-add-slice > .btn-default.dropdown-toggle:hover {
+    background: var(--cb-add-hover);
+    border-color: var(--cb-add-hover);
+}
+
+.yform-content-builder .column-add-slice {
+    display: flex;
+}
+
+.yform-content-builder .column-add-slice > .btn-default.dropdown-toggle {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 768px) {
+    .yform-content-builder .content-builder-slice:has(> .cb-panel-heading) > .slice-rendered {
+        padding-top: 15px;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Columns element: dashed column frames (as in fluid)
+   --------------------------------------------------------------------------- */
+
+.yform-content-builder .content-builder-column-slices {
+    min-height: 48px;
+    padding: 10px 10px 1px;
+    border: 1px dashed var(--cb-btn-border);
+}
+
+.yform-content-builder .content-builder-column-slices > .content-builder-slice:has(> .cb-panel-heading) {
+    margin-bottom: 10px;
+}
+
+.yform-content-builder .content-builder-column .column-add-slice {
+    margin-top: 6px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Compact mode: content looks like the page, the tools float above the block
+   as a bubble on hover or keyboard focus (as in fluid_columns / REDAXO 6).
+   opacity instead of visibility keeps the buttons reachable with Tab.
+   --------------------------------------------------------------------------- */
+
+.yform-content-builder.compact-mode .content-builder-slices,
+.yform-content-builder.compact-mode .content-builder-column-slices {
+    padding-top: 18px;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading),
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover {
+    position: relative;
+    margin-bottom: 22px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover,
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):focus-within {
+    box-shadow: 0 0 0 2px var(--cb-section-accent);
+}
+
+/* a nested block takes the highlight from its parent */
+.yform-content-builder.compact-mode .content-builder-slice:has(.content-builder-slice:hover):hover {
+    box-shadow: 0 0 0 1px var(--cb-panel-border);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:has(> .cb-panel-heading) {
+    border: 1px dashed var(--cb-head-offline-bg);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-rendered {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
+    position: absolute;
+    top: -16px;
+    right: 8px;
+    left: auto;
+    z-index: 100;
+    flex-wrap: nowrap;
+    gap: 2px;
+    max-width: calc(100% - 16px);
+    min-height: 0;
+    padding: 3px;
+    border-radius: 6px;
+    background: var(--cb-bubble-bg, #fff);
+    color: var(--cb-head-color);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease-out;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading {
+    background: var(--cb-bubble-bg, #fff);
+    color: var(--cb-head-color);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading .slice-label {
+    flex: 0 1 auto;
+    padding: 0 8px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:hover > .slice-toolbar.cb-panel-heading,
+.yform-content-builder.compact-mode .content-builder-slice:focus-within > .slice-toolbar.cb-panel-heading,
+.yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading:has(.open) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* the parent bubble steps back while a nested block is hovered */
+.yform-content-builder.compact-mode .content-builder-slice:has(.content-builder-slice:hover) > .slice-toolbar.cb-panel-heading:not(:has(.open)) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* while editing the header takes its place again */
+.yform-content-builder.compact-mode .content-builder-slice.cb-is-editing > .slice-toolbar.cb-panel-heading {
+    position: static;
+    flex-wrap: wrap;
+    max-width: none;
+    padding: 6px 10px 6px 15px;
+    border-radius: 0;
+    background: var(--cb-head-bg);
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading) > .slice-rendered {
+    padding: 0;
+}
+
+/* Bubble look as in fluid, in the REDAXO backend colours (be_style): slate
+   navigation tone, muted label, "editieren" in the core edit green, all other
+   buttons flat */
+.yform-content-builder {
+    --cb-bubble-bg: #324050;
+    --cb-bubble-color: #fff;
+    --cb-bubble-muted: #9ca5b2;
+    --cb-bubble-hover: #3c4d60;
+    --cb-bubble-accent: #5bb585;
+    --cb-bubble-accent-hover: #45986c;
+    --cb-bubble-danger: #d9534f;
+    --cb-bubble-online: #5bb585;
+    --cb-bubble-outline: #4b9ad9;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading {
+    gap: 4px;
+    padding: 5px 6px 5px 12px;
+    border-radius: 10px;
+    background: var(--cb-bubble-bg);
+    color: var(--cb-bubble-color);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .slice-label {
+    padding: 0 8px 0 0;
+    color: var(--cb-bubble-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .slice-label .fa {
+    display: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group {
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn {
+    float: none;
+    min-width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px !important;
+    background: transparent;
+    color: var(--cb-bubble-color);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 30px;
+    box-shadow: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:hover,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:focus-visible,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group.open > .btn {
+    background: var(--cb-bubble-hover);
+    color: var(--cb-bubble-color);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:focus-visible {
+    outline: 2px solid var(--cb-bubble-outline);
+    outline-offset: 1px;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-edit {
+    padding: 0 12px;
+    background: var(--cb-bubble-accent);
+    color: #fff;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-edit:hover,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-edit:focus-visible {
+    background: var(--cb-bubble-accent-hover);
+}
+
+/* order as in fluid: label, edit, move, state, the rest */
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-main { order: 1; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-move { order: 2; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-state { order: 3; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group-insert { order: 4; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-copy { order: 5; }
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete {
+    order: 2;
+    color: var(--cb-bubble-color);
+    font-weight: 400;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete:hover,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete:focus-visible {
+    background: var(--cb-bubble-danger);
+    color: #fff;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-toggle-online {
+    color: var(--cb-bubble-online);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-toggle-online {
+    background: var(--cb-bubble-danger);
+    color: #fff;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:disabled {
+    opacity: 0.35;
+}
+
+/* thin outline around the hovered block, as in fluid */
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover,
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):focus-within {
+    box-shadow: 0 0 0 1px var(--cb-bubble-outline);
+}
+
+@media (hover: none) {
+    .yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
+        transition: none;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Builder head: one slim bar (title, save state, compact toggle)
+ * ------------------------------------------------------------------ */
+
+.yform-content-builder {
+    --cb-muted: #6c7a89;
+    --cb-form-bg: #f7f8fa;
+    --cb-state-clean: #12b55e;
+    --cb-state-dirty: #f0ad4e;
+    --cb-state-saving: #4b9ad9;
+}
+
+body.rex-theme-dark .yform-content-builder {
+    --cb-muted: rgba(255, 255, 255, 0.5);
+    --cb-form-bg: #1b252e;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .yform-content-builder {
+        --cb-muted: rgba(255, 255, 255, 0.5);
+        --cb-form-bg: #1b252e;
+    }
+}
+
+.yform-content-builder .yform-cb-head {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 15px;
+    padding: 8px 15px;
+    min-height: 40px;
+    background: var(--cb-head-bg);
+    color: var(--cb-head-color);
+    border: 1px solid var(--cb-panel-border);
+    border-left: 3px solid var(--cb-section-accent);
+}
+
+.yform-content-builder .yform-cb-head__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin-right: auto;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-start-logo {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    background-size: 16px 16px;
+}
+
+/* save state as a small pill instead of a separate box */
+.yform-content-builder .yform-cb-head .yform-cb-persist-status {
+    margin: 0;
+    padding: 2px 10px 2px 8px;
+    border: 1px solid var(--cb-btn-border);
+    border-radius: 999px;
+    background: var(--cb-btn-bg);
+    color: var(--cb-muted);
+    cursor: help;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-row {
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-text {
+    font-size: 12px;
+    font-weight: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-dot {
+    width: 8px;
+    height: 8px;
+    flex-basis: 8px;
+    box-shadow: none;
+    background: var(--cb-state-clean);
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-dirty {
+    border-color: var(--cb-state-dirty);
+    color: var(--cb-head-color);
+    background: var(--cb-btn-bg);
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-dirty .yform-cb-persist-dot {
+    background: var(--cb-state-dirty);
+    box-shadow: none;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-saving {
+    border-color: var(--cb-state-saving);
+    background: var(--cb-btn-bg);
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-saving .yform-cb-persist-dot {
+    background: var(--cb-state-saving);
+    box-shadow: none;
+    animation: cbPersistPulse 1s ease-in-out infinite;
+}
+
+@keyframes cbPersistPulse {
+    50% { opacity: 0.3; }
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-compact-toggle {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--cb-head-color);
+}
+
+@media (max-width: 767px) {
+    .yform-content-builder .yform-cb-head {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+    .yform-content-builder .yform-cb-head__title {
+        flex-basis: 100%;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Empty state
+ * ------------------------------------------------------------------ */
+
+.yform-content-builder .content-builder-slices:not(:has(> .content-builder-slice))::before {
+    content: attr(data-empty-text);
+    display: block;
+    margin-bottom: 15px;
+    padding: 30px 15px;
+    text-align: center;
+    color: var(--cb-muted);
+    border: 1px dashed var(--cb-btn-border);
+    background: var(--cb-panel-bg);
+}
+
+/* ------------------------------------------------------------------
+ * Edit form and preview
+ * ------------------------------------------------------------------ */
+
+.yform-content-builder .content-builder-slice > .slice-edit-form {
+    border-top: 0;
+    background: var(--cb-form-bg);
+    color: inherit;
+}
+
+.yform-content-builder .content-builder-slice.cb-is-editing {
+    border-color: var(--cb-edit-bg);
+    box-shadow: 0 0 0 1px var(--cb-edit-bg);
+}
+
+.yform-content-builder .content-builder-slice > .slice-rendered > :first-child {
+    margin-top: 0;
+}
+
+.yform-content-builder .content-builder-slice > .slice-rendered > :last-child {
+    margin-bottom: 0;
+}
+
+.yform-content-builder .slice-edit-form .cb-slice-action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.yform-content-builder .slice-edit-form .cb-slice-action-group .btn {
+    margin: 0;
+}

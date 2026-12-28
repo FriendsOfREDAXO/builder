@@ -15,15 +15,7 @@ $contextAvailableElements = isset($available_elements) && is_array($available_el
 
 // Fallback: Wenn kein Kontext uebergeben wurde, alle registrierten Elemente laden.
 if ($contextAvailableElements === []) {
-    $elementKeys = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getAllElements();
-    foreach ($elementKeys as $key) {
-        $config = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getElementConfig($key);
-        if ($config !== null) {
-            $config['type'] = $key;
-            $config['key'] = $key;
-            $contextAvailableElements[$key] = $config;
-        }
-    }
+    $contextAvailableElements = \FriendsOfREDAXO\Builder\Element\Catalog::all();
 }
 
 $available_elements = $contextAvailableElements;

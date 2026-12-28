@@ -51,8 +51,10 @@ builder_theme_builder_missing = No theme provider is registered. Theme integrati
 builder_settings_saved = Settings have been saved.
 
 builder_compact_mode = Compact Mode
-builder_compact_mode_label = Enable compact mode
-builder_compact_mode_notice = In compact mode, slices are displayed without borders, backgrounds, and spacing. The toolbar remains visible.
+builder_area_title = Content builder
+builder_empty_hint = No elements yet. Use “Add element” to insert the first one.
+builder_compact_mode_label = Compact mode by default
+builder_compact_mode_notice = In compact mode elements look like on the page; the tools float above the element on hover or keyboard focus (as in fluid_columns). Editors can switch the mode per field, their choice is stored in the browser.
 
 builder_enable_online_toggle = Online/Offline per section
 builder_enable_online_toggle_label = Enable online/offline switch for individual sections
@@ -102,8 +104,8 @@ builder_slice_persist_hint = Save element updates only the current element in th
 builder_general_settings = General Settings
 
 builder_compact_mode = Compact Mode
-builder_compact_mode_label = Enable compact mode
-builder_compact_mode_notice = In compact mode, slices are displayed without borders, backgrounds, and spacing. The toolbar remains visible.
+builder_compact_mode_label = Compact mode by default
+builder_compact_mode_notice = In compact mode elements look like on the page; the tools float above the element on hover or keyboard focus (as in fluid_columns). Editors can switch the mode per field, their choice is stored in the browser.
 
 builder_enable_online_toggle = Online/Offline per section
 builder_enable_online_toggle_label = Enable online/offline switch for individual sections
@@ -176,6 +178,7 @@ builder_docs_section_tutorial = Tutorial
 builder_docs_section_api = API Documentation
 builder_docs_section_dev = Developer Guide
 builder_docs_section_schema = Schema Reference
+builder_docs_section_migration = Migration
 builder_docs_section_changelog = Changelog
 builder_docs_search_placeholder = Search documentation
 builder_docs_search_results = Search results
@@ -189,6 +192,7 @@ builder_legacy_migration_button = Switch to the modern Content Builder
 builder_legacy_migration_denied = This content cannot be converted to the modern Content Builder at the moment.
 builder_legacy_migration_saving = The conversion is being saved. The form will then reopen with the modern Content Builder.
 builder_legacy_empty_kept = The text arrived empty although content was stored before – the editor probably did not load it. The existing content was kept and nothing was saved. Please reload the page and edit again.
+builder_legacy_single_module_notice = This module comes from builder 1.x (one module per element) and is only rendered. To edit it, convert the single modules: <code>php bin/console builder:migrate --modules</code>. The content is kept when saving.
 builder_media_list_add = Choose files
 builder_media_list_up = Move forward
 builder_media_list_down = Move back

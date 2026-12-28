@@ -57,6 +57,11 @@ if ($isAdmin) {
         'icon' => 'rex-icon fa-sitemap',
         'file' => 'SCHEMA.md',
     ];
+    $builderDocPages['migration'] = [
+        'title' => rex_i18n::msg('builder_docs_section_migration'),
+        'icon' => 'rex-icon fa-exchange',
+        'file' => 'MIGRATION.md',
+    ];
     $builderDocPages['changelog'] = [
         'title' => rex_i18n::msg('builder_docs_section_changelog'),
         'icon' => 'rex-icon fa-list',

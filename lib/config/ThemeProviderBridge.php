@@ -60,6 +60,8 @@ class ThemeProviderBridge
 
     public static function resetThemeContext(): void
     {
+        // element definitions may depend on the theme (colors, backgrounds)
+        \FriendsOfREDAXO\Builder\Element\Catalog::clear();
         rex_extension::registerPoint(new \rex_extension_point(
             'BUILDER_THEME_CONTEXT_RESET',
             null
@@ -68,6 +70,7 @@ class ThemeProviderBridge
 
     public static function setTheme(string $themeName): void
     {
+        \FriendsOfREDAXO\Builder\Element\Catalog::clear();
         rex_extension::registerPoint(new \rex_extension_point(
             'BUILDER_THEME_CONTEXT_SET',
             $themeName

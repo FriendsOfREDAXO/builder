@@ -4,6 +4,51 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [2.0.0-beta1] - unveröffentlicht
+
+Neue Hauptversion als **Vorbereitung auf REDAXO 6 und fluid**: Datenformat, Begriffe und Bedienung sind an fluid
+angelehnt. Die Ausgabe auf der Website bleibt gleich. **Nicht kompatibel mit 1.x.** Wer keinen Wechsel zu REDAXO 6
+plant, kann bei 1.x bleiben. Was beim Umstieg vorzubereiten ist und wie das Datenformat aussieht:
+[MIGRATION.md](MIGRATION.md#muss-ich-auf-20-wechseln).
+
+### Neu
+- **Datenformat 2 wie in fluid:** Jeder Block wird als `{uid, module, online, data, tunes}` gespeichert. Inhalt
+  (`data`) und Darstellung (`tunes`: Abschnitt, Container, Hintergrund, Abstände) sind getrennt, jeder Block hat eine
+  feste ID. Vorhandene Inhalte werden beim ersten Aufruf des Backends umgeschrieben; Format 1 wird weiter gelesen.
+- **Elemente als Klassen:** `#[AsElement('key', 'Label', icon:, category:)]` auf einer Klasse, die von
+  `Element\Element` erbt (`fields()`, `fieldGroups()`, `tunes()`). Registrierung mit `Catalog::register()` oder über
+  `BUILDER_ELEMENTS`. Ordner-Elemente mit `config.php` funktionieren weiter.
+- **Element-Katalog** `Element\Catalog` für alle Abfragen (Elemente, Pfade, Templates, Tunes).
+- **Konsole:** `builder:migrate` (mit `--dry-run`) schreibt Inhalte auf Format 2 um, `--modules` stellt alte
+  Einzelmodule auf das Buildermodul um.
+- **Spalten mit fluid_columns:** Das Buildermodul lässt sich in Spalten setzen. Dort geben Elemente keinen eigenen
+  Abschnitt und Container aus (UIkit, Bootstrap und Plain), `columns`, `section` und Elemente mit `'in_columns' => false` stehen nicht zur
+  Auswahl. `Content\RenderContext::inColumn()` und `share()` für eigene Templates.
+- **Backend im REDAXO-Look:** Elemente haben eine Kopfzeile wie Blöcke im Kern – Name links, „editieren | löschen“,
+  „online/offline“, Kopieren und Pfeile rechts. „Element hinzufügen“ als hellblaue Leiste wie „Block hinzufügen“,
+  Spalten des Spalten-Layouts gestrichelt umrandet. Hell und dunkel.
+- Offline geschaltete Elemente fallen nicht mehr mit einem dunklen Kopf auf: gestrichelter Rahmen, gedämpfte Bezeichnung, gedimmte Vorschau, roter Knopf „offline“.
+- Builder-Kopf als schlanke Leiste: Titel, Speicherstatus als kleine Plakette (Erklärung als Tooltip), Kompaktmodus-Schalter; gleiche Leiste im Modul-Editor.
+- Leerer Builder zeigt einen Hinweis statt einer leeren Fläche.
+- Bearbeiten-Modus: ruhiger Formularhintergrund, grüner Rahmen um das bearbeitete Element, gleichmäßige Abstände der Aktionsknöpfe.
+- Vorschau ohne zusätzlichen Abstand oben und unten.
+- **Kompaktmodus wie in fluid:** Werkzeuge schweben bei Hover oder Tastaturfokus als Leiste in den REDAXO-Backend-Farben über dem Element (Farben per CSS-Variablen `--cb-bubble-*` je Element anpassbar), feiner Rahmen in REDAXO-Blau, offline geschaltete Elemente gedimmt. Der Kompaktmodus ist jetzt Voreinstellung (abschaltbar in den Einstellungen, je Feld umschaltbar).
+
+### Geändert
+- **Nur noch das Buildermodul:** Elemente laufen in YForm (`content_builder`), im Buildermodul und – über das
+  Buildermodul – in Spalten. Die Seite „Module“ legt nur noch das Buildermodul an.
+- Blöcke im Buildermodul werden im Format 2 gespeichert.
+- Beim Bearbeiten bleibt die Kopfzeile des Elements stehen.
+- Neu erzeugte Builder-Module zeigen keine eigene Überschrift und Beschreibung mehr über dem Editor (die Kopfleiste reicht).
+- `builder:migrate --modules` erkennt Einzelmodule am builder-Namensraum, übernimmt deren Framework für das neue Buildermodul und fragt mit `--framework` nach, wenn es mehrere sind.
+- Verschachtelte Blöcke gibt es nur im Element „Spalten“; ein Feld `columns` in anderen Elementen bleibt unangetastet.
+- Modulseite: Formulare mit CSRF-Schutz.
+
+### Entfernt
+- Neue Einzelmodule pro Element (Seite „Einzelmodule“). Einzelmodule aus 1.x laufen nach dem Update weiter (Ausgabe wie bisher, beim Bearbeiten ein Hinweis), bis `builder:migrate --modules` sie umgestellt hat. `Module::create()`, `createByValueId()` und `getSliceValueForModule()` sind als veraltet markiert und fallen in 3.0 weg.
+- `ElementManager`, `Config\ElementRegistry`, `TemplateEngine`, `PageBuilder` und der YForm-Wert `builder_page`
+  samt `builder.js` und den PageBuilder-Elementen. Ersatz: `Element\Catalog`, `Content\BlockData`.
+
 ## [1.10.0] - 2026-12-10
 
 ### Neu

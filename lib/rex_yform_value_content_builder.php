@@ -1,10 +1,10 @@
 <?php
 
+use FriendsOfREDAXO\Builder\Content\BlockData;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 use FriendsOfREDAXO\Builder\Helper;
 use FriendsOfREDAXO\Builder\ModalHelper;
-use FriendsOfREDAXO\Builder\Config\ElementModeResolver;
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
-use FriendsOfREDAXO\Builder\Starter\StarterConfig as Config;
 
 /**
  * YForm Content Builder Field
@@ -151,16 +151,13 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
         $sliceData = rex_request::post('slice_data', 'array', []);
         
         // Element-Pfad via getElementPath (unterstützt Overrides)
-        $elementPath = $this->getElementPath($sliceType);
-        Helper::loadElementI18n($elementPath);
-        $configFile = $elementPath . '/config.php';
-        
-        if (!file_exists($configFile)) {
+        $config = Catalog::get($sliceType);
+        $elementPath = (string) Catalog::path($sliceType);
+
+        if (null === $config) {
             echo '<div class="alert alert-danger">Element-Konfiguration nicht gefunden: ' . rex_escape($sliceType) . '</div>';
             return;
         }
-        
-        $config = include $configFile;
         
         if (!isset($config['fields']) || !is_array($config['fields'])) {
             echo '<div class="alert alert-danger">Element-Konfiguration fehlerhaft: ' . rex_escape($sliceType) . '</div>';
@@ -1046,21 +1043,7 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
         $elementPath = $this->getElementPath($sliceType);
         Helper::loadElementI18n($elementPath);
         
-        $templateCandidates = [
-            $framework,
-            'plain',
-            'uikit',
-            'bootstrap',
-        ];
-
-        $templateFile = '';
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                $templateFile = $candidate;
-                break;
-            }
-        }
+        $templateFile = (string) Catalog::template($sliceType, $framework);
         
         if ($templateFile !== '') {
             $elementData = $sliceData;
@@ -1181,12 +1164,13 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
                         $this->params['warning'][] = $fieldId;
                         $this->params['warning_messages'][$fieldId] = 'Leerer Content-Builder-Stand wurde erkannt. Der bestehende Inhalt wurde aus Sicherheitsgründen beibehalten.';
                     } else {
-                        $this->setValue($postValue);
+                        // Store in format 2 (uid, module, online, data, tunes)
+                        $this->setValue(BlockData::encode(BlockData::fromEditor($decoded)));
                     }
                 } elseif ($migrateLegacyOnSubmit && $this->isLegacyModeEnabled() && $this->isLegacyHtmlString($postValue)) {
                     $migrationJson = $this->buildLegacyMigrationJson($postValue);
                     if (is_string($migrationJson)) {
-                        $this->setValue($migrationJson);
+                        $this->setValue(BlockData::migrate($migrationJson));
                     } else {
                         $configuredTarget = trim((string) $this->getElement('legacy_migration_target', self::LEGACY_DEFAULT_TARGET));
                         if ($configuredTarget === '') {
@@ -1443,19 +1427,8 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
 
     protected function parseValue(): array
     {
-        $value = $this->getValue();
-        
-        if (empty($value)) {
-            return [];
-        }
-
-        $data = json_decode($value, true);
-        
-        if (!is_array($data)) {
-            return [];
-        }
-
-        return $data;
+        // Editor works with the flat shape {id, type, online, data}; stored is format 2 (or still format 1)
+        return BlockData::toEditor((string) $this->getValue());
     }
 
     protected function isLegacyModeEnabled(): bool
@@ -1808,128 +1781,7 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
      */
     protected function getAllElementsForDefinition(): array
     {
-        $addon = rex_addon::get('builder');
-        $enableDemoElements = (bool) $addon->getConfig('enable_demo_elements', true);
-        $bundledDemoKeys = array_flip(Config::getBundledDemoElementKeys());
-        $elements = [];
-        $customPaths = ElementModeResolver::getCustomPaths();
-        
-        // Replace ist nur das Signal, die mitgelieferten builder-Elemente
-        // nicht zu laden. Externe AddOn-/Projekt-Elemente bleiben immer verfügbar.
-        $demoPath = $addon->getPath('elements/');
-        if (ElementModeResolver::shouldLoadBundledElements() && is_dir($demoPath)) {
-            $dirs = scandir($demoPath);
-            foreach ($dirs as $dir) {
-                if ($dir === '.' || $dir === '..') {
-                    continue;
-                }
-                
-                $elementPath = $demoPath . $dir;
-                $configFile = $elementPath . '/config.php';
-
-                if (!$enableDemoElements || !isset($bundledDemoKeys[$dir])) {
-                    continue;
-                }
-                
-                if (is_dir($elementPath) && file_exists($configFile)) {
-                    Helper::loadElementI18n($elementPath);
-                    $config = include $configFile;
-                    if (!is_array($config)) {
-                        continue;
-                    }
-                    $config['_source'] = 'demo';
-                    $config['_path'] = $elementPath;
-                    $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($demoPath, 'demo');
-                    $config['type'] = $dir;
-                    $config['key'] = $dir;
-                    $elements[$dir] = $config;
-                }
-            }
-        }
-
-        foreach ($customPaths as $customPath) {
-            if (!is_dir($customPath)) {
-                continue;
-            }
-
-            $dirs = scandir($customPath);
-            foreach ($dirs as $dir) {
-                if ($dir === '.' || $dir === '..') {
-                    continue;
-                }
-
-                $elementPath = $customPath . $dir;
-                $configFile = $elementPath . '/config.php';
-
-                if (is_dir($elementPath) && file_exists($configFile)) {
-                    Helper::loadElementI18n($elementPath);
-                    $config = include $configFile;
-                    if (!is_array($config)) {
-                        continue;
-                    }
-                    $config['_source'] = 'custom';
-                    $config['_path'] = $elementPath;
-                    $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath((string) $customPath, 'custom');
-                    $config['type'] = $dir;
-                    $config['key'] = $dir;
-                    $elements[$dir] = $config;
-                }
-            }
-        }
-
-        $replaceKeepCoreElements = ElementModeResolver::getReplaceKeepCoreElements();
-        if ($replaceKeepCoreElements !== [] && is_dir($demoPath)) {
-            $elements = array_replace(
-                $elements,
-                $this->loadElementsByKeysFromBasePath($demoPath, $replaceKeepCoreElements, 'demo')
-            );
-        }
-
-        return ElementModeResolver::filterElementsByEnabledAddons($elements);
-    }
-
-    /**
-     * @param array<int, string> $elementKeys
-     */
-    protected function loadElementsByKeysFromBasePath(string $basePath, array $elementKeys, string $source): array
-    {
-        if (!is_dir($basePath)) {
-            return [];
-        }
-
-        $requestedKeys = array_flip(array_values(array_unique(array_filter(array_map(
-            static fn ($value) => trim((string) $value),
-            $elementKeys
-        ), static fn (string $value) => $value !== ''))));
-
-        if ($requestedKeys === []) {
-            return [];
-        }
-
-        $elements = [];
-        foreach (array_keys($requestedKeys) as $elementKey) {
-            $elementPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $elementKey;
-            $configFile = $elementPath . '/config.php';
-
-            if (!is_dir($elementPath) || !is_file($configFile)) {
-                continue;
-            }
-
-            Helper::loadElementI18n($elementPath);
-            $config = include $configFile;
-            if (!is_array($config)) {
-                continue;
-            }
-
-            $config['_source'] = $source;
-            $config['_path'] = $elementPath;
-            $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);
-            $config['type'] = $elementKey;
-            $config['key'] = $elementKey;
-            $elements[$elementKey] = $config;
-        }
-
-        return $elements;
+        return Catalog::all();
     }
 
     /**
@@ -2020,42 +1872,11 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
     protected function getElementPath(string $elementType): ?string
     {
         $elements = $this->getAvailableElements();
-        
         if (isset($elements[$elementType]['_path'])) {
-            return $elements[$elementType]['_path'];
+            return (string) $elements[$elementType]['_path'];
         }
 
-        $customPaths = rex_extension::registerPoint(new rex_extension_point(
-            'BUILDER_ELEMENT_PATHS',
-            ['']
-        ));
-
-        foreach ($customPaths as $customPath) {
-            if ($customPath === '') {
-                continue;
-            }
-
-            $candidate = rtrim($customPath, '/\\') . '/' . $elementType;
-            if (is_dir($candidate)) {
-                return $candidate;
-            }
-        }
-
-        if (rex_addon::exists('project') && rex_addon::get('project')->isAvailable()) {
-            $projectPath = rex_addon::get('project')->getPath('elements/' . $elementType);
-            if (is_dir($projectPath)) {
-                return $projectPath;
-            }
-        }
-
-        $dataPath = rex_addon::get('builder')->getDataPath('elements/' . $elementType);
-        if (is_dir($dataPath)) {
-            return $dataPath;
-        }
-        
-        // Fallback: Original Pfad
-        $addonPath = rex_addon::get('builder')->getPath('elements/' . $elementType);
-        return is_dir($addonPath) ? $addonPath : null;
+        return Catalog::path($elementType);
     }
 
     public function renderSlice(string $elementType, array $elementData, int $index, string $sliceId, string $framework): string
@@ -2067,15 +1888,7 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
             return '<div class="alert alert-danger">Element not found: ' . rex_escape($elementType) . '</div>';
         }
         
-        // Template-Datei finden
-        $templateFile = '';
-        foreach ([$framework, 'plain', 'uikit', 'bootstrap'] as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                $templateFile = $candidate;
-                break;
-            }
-        }
+        $templateFile = (string) Catalog::template($elementType, $framework);
         
         if ($templateFile === '') {
             return '<div class="alert alert-danger">Template not found: ' . rex_escape($elementType) . '</div>';
@@ -2310,10 +2123,10 @@ class rex_yform_value_content_builder extends rex_yform_value_abstract
             return '<em>-- Leer --</em>';
         }
         
-        $data = json_decode($value, true);
+        $data = str_starts_with(trim($value), '[') ? BlockData::toEditor($value) : [];
         
-        if (!is_array($data) || empty($data)) {
-            if (trim($value) !== '') {
+        if (empty($data)) {
+            if (trim($value) !== '' && !str_starts_with(trim($value), '[')) {
                 return '<span class="label label-warning">classic</span>';
             }
             return '<em>-- Keine Elemente --</em>';

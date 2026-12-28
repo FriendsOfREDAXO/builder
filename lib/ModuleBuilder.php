@@ -16,14 +16,18 @@ use rex_response;
 use rex_sql;
 use rex_url;
 use Throwable;
-use FriendsOfREDAXO\Builder\Config\ElementModeResolver;
+use FriendsOfREDAXO\Builder\Element\Catalog;
+use FriendsOfREDAXO\Builder\Content\BlockData;
+use FriendsOfREDAXO\Builder\Content\RenderContext;
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
-use FriendsOfREDAXO\Builder\Starter\StarterConfig as Config;
 
 class ModuleBuilder
 {
     /** @var array<int, array<string, mixed>> */
     protected array $slices = [];
+
+    /** module output `$this` (article content) – used to detect columns of fluid_columns */
+    protected ?object $context = null;
     protected string $framework = 'uikit';
     protected int $valueId = 1;
     protected string $label = '';
@@ -65,7 +69,7 @@ class ModuleBuilder
         // Kompaktmodus wie im YForm-Template: Addon-Einstellung, per Option uebersteuerbar
         $instance->compactMode = array_key_exists('compact_mode', $options)
             ? (bool) $options['compact_mode']
-            : (bool) rex_addon::get('builder')->getConfig('compact_mode', false);
+            : (bool) rex_addon::get('builder')->getConfig('compact_mode', true);
         $instance->legacyCke5Enabled = array_key_exists('legacy_cke5_enabled', $options)
             ? $instance->normalizeBool($options['legacy_cke5_enabled'])
             : false;
@@ -93,6 +97,7 @@ class ModuleBuilder
         if ($instance->legacyMigrationField === '') {
             $instance->legacyMigrationField = 'text';
         }
+        $instance->context = isset($options['context']) && is_object($options['context']) ? $options['context'] : null;
         $instance->wrapperMaxWidth = $instance->normalizeWrapperMaxWidth($options['wrapper_max_width'] ?? $options['max_width'] ?? '');
 
         if ($rawValue === null || $rawValue === '') {
@@ -332,7 +337,8 @@ class ModuleBuilder
                 </script>
             <?php else: ?>
                 <?php $compactToggleId = 'cb-compact-toggle-module-' . $this->valueId . '-' . uniqid(); ?>
-                <div class="yform-cb-module-tools">
+                <div class="yform-cb-module-tools yform-cb-head">
+                    <span class="yform-cb-head__title"><i class="builder-icon-logo yform-cb-start-logo" aria-hidden="true"></i> <?= rex_escape(rex_i18n::msg('builder_area_title')) ?></span>
                     <label class="yform-cb-compact-toggle" for="<?= $compactToggleId ?>">
                         <input type="checkbox" id="<?= $compactToggleId ?>" data-cb-compact-key="cb-compact-mode-module-<?= (int) $this->valueId ?>">
                         <span><?= rex_i18n::msg('builder_compact_mode') ?></span>
@@ -358,7 +364,7 @@ class ModuleBuilder
                     });
                 }());
                 </script>
-                <div class="content-builder-slices">
+                <div class="content-builder-slices" data-empty-text="<?= rex_escape(rex_i18n::msg('builder_empty_hint')) ?>">
                     <?php foreach ($this->slices as $index => $slice): ?>
                         <?= $this->renderEditorSlice($slice, $index, $groupedAvailableElements) ?>
                     <?php endforeach; ?>
@@ -450,7 +456,12 @@ class ModuleBuilder
             return '';
         }
 
-        return Helper::outputRaw($jsonContent, $this->framework);
+        RenderContext::enter($this->context);
+        try {
+            return Helper::outputRaw($jsonContent, $this->framework);
+        } finally {
+            RenderContext::leave();
+        }
     }
 
     protected static function loadRawValueFromCurrentSlice(int $valueId): string
@@ -521,7 +532,8 @@ class ModuleBuilder
             $decoded = html_entity_decode($rawValue, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $data = json_decode($decoded, true);
             if (is_array($data)) {
-                return array_values($data);
+                // format 1 and 2 – the editor works on the flat shape {id, type, online, data}
+                return BlockData::toEditor($data);
             }
 
             if ($this->legacyCke5Enabled && $this->isLegacyHtmlString($decoded)) {
@@ -531,7 +543,7 @@ class ModuleBuilder
             return [];
         }
 
-        return is_array($rawValue) ? array_values($rawValue) : [];
+        return is_array($rawValue) ? BlockData::toEditor($rawValue) : [];
     }
 
     protected function isLegacyHtmlString(string $value): bool
@@ -811,29 +823,12 @@ class ModuleBuilder
     /** @return array<string, array<string, mixed>> */
     protected function getAvailableElements(): array
     {
-        /** @var array<string, array<string, mixed>> $elements */
-        $elements = [];
-        $customPaths = ElementModeResolver::getCustomPaths();
+        $elements = Catalog::all();
 
-        $demoPath = rex_addon::get('builder')->getPath('elements/');
-        $enableDemoElements = (bool) rex_addon::get('builder')->getConfig('enable_demo_elements', true);
-        if (ElementModeResolver::shouldLoadBundledElements() && $enableDemoElements && is_dir($demoPath)) {
-            $elements = array_replace($elements, $this->loadElementsFromBasePath($demoPath, 'demo'));
+        // in a column of fluid_columns: no columns in columns, no full-width elements
+        if (class_exists(\FriendsOfRedaxo\FluidColumns\Context::class) && \FriendsOfRedaxo\FluidColumns\Context::inColumn()) {
+            $elements = array_filter($elements, static fn (mixed $config, string $key): bool => is_array($config) && Catalog::allowedInColumn($key, $config), ARRAY_FILTER_USE_BOTH);
         }
-
-        foreach ($customPaths as $customPath) {
-            $elements = array_replace($elements, $this->loadElementsFromBasePath((string) $customPath, 'custom'));
-        }
-
-        $replaceKeepCoreElements = ElementModeResolver::getReplaceKeepCoreElements();
-        if ($replaceKeepCoreElements !== [] && is_dir($demoPath)) {
-            $elements = array_replace(
-                $elements,
-                $this->loadElementsByKeysFromBasePath($demoPath, $replaceKeepCoreElements, 'demo')
-            );
-        }
-
-        $elements = ElementModeResolver::filterElementsByEnabledAddons($elements);
 
         return $this->applyPreventSelfNestingOverrides($this->filterAllowedElements($this->filterHiddenElements($elements)));
     }
@@ -886,102 +881,6 @@ class ModuleBuilder
             }
 
             $elements[$elementKey]['prevent_self_nesting'] = true;
-        }
-
-        return $elements;
-    }
-
-    /** @return array<string, array<string, mixed>> */
-    protected function loadElementsFromBasePath(string $basePath, string $source): array
-    {
-        if (!is_dir($basePath)) {
-            return [];
-        }
-
-        $enableDemoElements = (bool) rex_addon::get('builder')->getConfig('enable_demo_elements', true);
-        $bundledDemoKeys = array_flip(Config::getBundledDemoElementKeys());
-
-        /** @var array<string, array<string, mixed>> $elements */
-        $elements = [];
-        $dirs = scandir($basePath);
-        if (!is_array($dirs)) {
-            return [];
-        }
-
-        foreach ($dirs as $dir) {
-            if ($dir === '.' || $dir === '..') {
-                continue;
-            }
-
-            if ($source === 'demo' && (!$enableDemoElements || !isset($bundledDemoKeys[$dir]))) {
-                continue;
-            }
-
-            $elementPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $dir;
-            $configFile = $elementPath . '/config.php';
-
-            if (!is_dir($elementPath) || !file_exists($configFile)) {
-                continue;
-            }
-
-            Helper::loadElementI18n($elementPath);
-            $config = include $configFile;
-            if (!is_array($config)) {
-                continue;
-            }
-
-            $config['_source'] = $source;
-            $config['_path'] = $elementPath;
-            $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);
-            $config['type'] = $dir;
-            $config['key'] = $dir;
-            $elements[$dir] = $config;
-        }
-
-        return $elements;
-    }
-
-    /**
-     * @param array<int, string> $elementKeys
-     * @return array<string, array<string, mixed>>
-     */
-    protected function loadElementsByKeysFromBasePath(string $basePath, array $elementKeys, string $source): array
-    {
-        if (!is_dir($basePath)) {
-            return [];
-        }
-
-        $requestedKeys = array_flip(array_values(array_unique(array_filter(array_map(
-            static fn ($value) => trim((string) $value),
-            $elementKeys
-        ), static fn (string $value) => $value !== ''))));
-
-        if ($requestedKeys === []) {
-            return [];
-        }
-
-        /** @var array<string, array<string, mixed>> $elements */
-        $elements = [];
-        foreach (array_keys($requestedKeys) as $elementKey) {
-            $elementPath = rtrim($basePath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $elementKey;
-            $configFile = $elementPath . '/config.php';
-
-            if (!is_dir($elementPath) || !is_file($configFile)) {
-                continue;
-            }
-
-            Helper::loadElementI18n($elementPath);
-            $config = include $configFile;
-            if (!is_array($config)) {
-                continue;
-            }
-
-            $config['_source'] = $source;
-            $config['_path'] = $elementPath;
-            $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);
-            $config['type'] = $elementKey;
-            $config['key'] = $elementKey;
-            $elements[$elementKey] = $config;
         }
 
         return $elements;
@@ -1342,18 +1241,9 @@ class ModuleBuilder
             return null;
         }
 
-        $templateCandidates = array_values(array_unique([
-            $this->framework,
-            'plain',
-            'uikit',
-            'bootstrap',
-        ]));
-
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                return $candidate;
-            }
+        $template = Catalog::template($sliceType, $this->framework);
+        if (null !== $template) {
+            return $template;
         }
 
         $allTemplateFiles = glob($elementPath . '/templates/*.php');
@@ -1378,20 +1268,7 @@ class ModuleBuilder
     /** @return array<string, mixed>|null */
     protected function loadElementConfig(string $sliceType): ?array
     {
-        $elementPath = $this->getElementPath($sliceType);
-        if ($elementPath === null) {
-            return null;
-        }
-
-        $configFile = $elementPath . '/config.php';
-        if (!file_exists($configFile)) {
-            return null;
-        }
-
-        Helper::loadElementI18n($elementPath);
-        $config = include $configFile;
-
-        return is_array($config) ? $config : null;
+        return Catalog::get($sliceType);
     }
 
     protected function getElementPath(string $elementType): ?string
@@ -1401,8 +1278,7 @@ class ModuleBuilder
             return (string) $availableElements[$elementType]['_path'];
         }
 
-        $fallbackPath = rex_path::addon('builder', 'elements/' . $elementType);
-        return is_dir($fallbackPath) ? $fallbackPath : null;
+        return Catalog::path($elementType);
     }
 
     protected function applyBackendLocale(): void

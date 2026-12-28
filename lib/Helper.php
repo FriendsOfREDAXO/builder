@@ -2,6 +2,8 @@
 
 namespace FriendsOfREDAXO\Builder;
 
+use FriendsOfREDAXO\Builder\Content\BlockData;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 use rex_addon;
 use rex_escape;
 use rex_extension;
@@ -25,13 +27,7 @@ class Helper
      */
     public static function loadElementI18n(string $elementPath): void
     {
-        $langDir = rtrim($elementPath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'lang';
-        if (!is_dir($langDir) || isset(self::$loadedElementLangDirs[$langDir])) {
-            return;
-        }
-
-        \rex_i18n::addDirectory($langDir);
-        self::$loadedElementLangDirs[$langDir] = true;
+        Catalog::loadLang($elementPath);
     }
 
     /**
@@ -138,9 +134,10 @@ class Helper
      */
     public static function render(string $jsonContent, string $framework = 'bootstrap'): string
     {
-        $slices = json_decode($jsonContent, true);
+        // Format 1 and 2 – blocks in the flat shape {id, type, online, data} with tunes merged into data
+        $slices = BlockData::toEditor($jsonContent);
         
-        if (!is_array($slices) || empty($slices)) {
+        if ($slices === []) {
             return '';
         }
         
@@ -231,15 +228,7 @@ class Helper
 
         self::loadElementI18n($elementPath);
 
-        $templateCandidates = [$framework, 'plain', 'uikit', 'bootstrap'];
-        $templateFile = '';
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                $templateFile = $candidate;
-                break;
-            }
-        }
+        $templateFile = (string) Catalog::template('section', $framework);
         
         if ($templateFile === '') {
             return '</section>'; // Fallback
@@ -278,7 +267,12 @@ class Helper
     {
         $sliceType = $slice['type'] ?? '';
         $elementData = $slice['data'] ?? [];
-        
+        // inside a column (fluid_columns) the column is the section: no own section/container, for every framework
+        if (is_array($elementData) && Content\RenderContext::inColumn()) {
+            $elementData['enable_section'] = '';
+            $elementData['enable_container'] = '';
+        }
+
         if (empty($sliceType)) {
             return '';
         }
@@ -290,15 +284,7 @@ class Helper
 
         self::loadElementI18n($elementPath);
 
-        $templateCandidates = [$framework, 'plain', 'uikit', 'bootstrap'];
-        $templateFile = '';
-        foreach ($templateCandidates as $templateName) {
-            $candidate = $elementPath . '/templates/' . $templateName . '.php';
-            if (file_exists($candidate)) {
-                $templateFile = $candidate;
-                break;
-            }
-        }
+        $templateFile = (string) Catalog::template((string) $sliceType, $framework);
         
         if ($templateFile === '') {
             return '<!-- Element template not found: ' . rex_escape($sliceType) . ' -->';
@@ -325,36 +311,7 @@ class Helper
 
     protected static function resolveElementPath(string $elementType): ?string
     {
-        $customPaths = \rex_extension::registerPoint(new \rex_extension_point(
-            'BUILDER_ELEMENT_PATHS',
-            ['']
-        ));
-
-        foreach ($customPaths as $customPath) {
-            if ($customPath === '') {
-                continue;
-            }
-
-            $elementPath = rtrim($customPath, '/\\') . '/' . $elementType;
-            if (is_dir($elementPath)) {
-                return $elementPath;
-            }
-        }
-
-        if (rex_addon::exists('project') && rex_addon::get('project')->isAvailable()) {
-            $projectPath = rex_addon::get('project')->getPath('elements/' . $elementType);
-            if (is_dir($projectPath)) {
-                return $projectPath;
-            }
-        }
-
-        $dataPath = rex_addon::get('builder')->getDataPath('elements/' . $elementType);
-        if (is_dir($dataPath)) {
-            return $dataPath;
-        }
-
-        $addonPath = rex_addon::get('builder')->getPath('elements/' . $elementType);
-        return is_dir($addonPath) ? $addonPath : null;
+        return Catalog::path($elementType);
     }
 
     /**
@@ -424,7 +381,7 @@ class Helper
                 }
 
                 foreach ($decoded as $slice) {
-                    if (is_array($slice) && isset($slice['type']) && is_string($slice['type'])) {
+                    if (is_array($slice) && is_string($slice['module'] ?? $slice['type'] ?? null)) {
                         $normalized = json_encode($decoded);
                         return is_string($normalized) ? $normalized : null;
                     }
@@ -432,7 +389,7 @@ class Helper
             }
 
             // Sonderfall: einzelnes Slice-Objekt.
-            if (isset($decoded['type']) && is_string($decoded['type'])) {
+            if (is_string($decoded['module'] ?? $decoded['type'] ?? null)) {
                 $normalized = json_encode([$decoded]);
                 return is_string($normalized) ? $normalized : null;
             }
@@ -503,12 +460,8 @@ class Helper
      */
     public static function extractImages(string $jsonContent): array
     {
-        $slices = json_decode($jsonContent, true);
+        $slices = BlockData::toEditor($jsonContent);
         $images = [];
-        
-        if (!is_array($slices)) {
-            return $images;
-        }
         
         foreach ($slices as $slice) {
             // Offline geschaltete Slices überspringen
@@ -562,11 +515,7 @@ class Helper
      */
     public static function extractFirstText(string $jsonContent, int $maxLength = 160): string
     {
-        $slices = json_decode($jsonContent, true);
-        
-        if (!is_array($slices)) {
-            return '';
-        }
+        $slices = BlockData::toEditor($jsonContent);
         
         foreach ($slices as $slice) {
             // Offline geschaltete Slices überspringen
@@ -698,16 +647,7 @@ class Helper
         $isSection = ($sliceType === 'section');
         
         $elementPath = self::resolveElementPath($sliceType);
-        $templateFile = '';
-        if ($elementPath !== null) {
-            foreach ([$framework, 'plain', 'uikit', 'bootstrap'] as $templateName) {
-                $candidate = $elementPath . '/templates/' . $templateName . '.php';
-                if (file_exists($candidate)) {
-                    $templateFile = $candidate;
-                    break;
-                }
-            }
-        }
+        $templateFile = $elementPath !== null ? (string) Catalog::template((string) $sliceType, $framework) : '';
 
         $elementIcon = ($available_elements[$sliceType]['icon'] ?? 'fa-cube');
         $elementLabel = ($available_elements[$sliceType]['label'] ?? $sliceType);

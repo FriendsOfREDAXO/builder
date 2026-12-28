@@ -21,58 +21,28 @@ function collectRegisteredDemoElements(): array
     $elementsByCategory = [];
     $elementSourceMeta = [];
 
-    $elementPaths = \FriendsOfREDAXO\Builder\Config\ElementRegistry::getElementPaths();
-    $coreElementsPath = realpath(rex_path::addon('builder', 'elements')) ?: '';
-
-    foreach ($elementPaths as $pathKey => $basePath) {
-        $basePath = rtrim((string) $basePath, '/');
-        if (!is_dir($basePath)) {
+    foreach (\FriendsOfREDAXO\Builder\Element\Catalog::everything() as $dir => $config) {
+        if (!isset($config['label'])) {
             continue;
         }
 
-        $resolvedBasePath = realpath($basePath) ?: $basePath;
-        $dirs = scandir($basePath);
-        if (!is_array($dirs)) {
-            continue;
+        $label = (string) $config['label'];
+        $category = isset($config['category']) ? trim((string) $config['category']) : 'allgemein';
+        if ($category === '' || $category === '-') {
+            $category = 'allgemein';
         }
 
-        foreach ($dirs as $dir) {
-            if ($dir === '.' || $dir === '..' || str_starts_with($dir, '.')) {
-                continue;
-            }
+        $addonKey = (string) ($config['_addon'] ?? '');
+        $elements[$dir] = $label;
+        $elementSourceMeta[$dir] = [
+            'is_external' => $addonKey !== 'builder',
+            'source' => $addonKey === 'builder' ? 'core' : $addonKey,
+        ];
 
-            if (isset($elements[$dir])) {
-                continue;
-            }
-
-            $configPath = $basePath . '/' . $dir . '/config.php';
-            if (!is_file($configPath)) {
-                continue;
-            }
-
-            $config = include $configPath;
-            if (!is_array($config) || !isset($config['label'])) {
-                continue;
-            }
-
-            $label = (string) $config['label'];
-            $category = isset($config['category']) ? trim((string) $config['category']) : 'allgemein';
-            if ($category === '' || $category === '-') {
-                $category = 'allgemein';
-            }
-
-            $elements[$dir] = $label;
-            $isExternal = $coreElementsPath === '' ? $pathKey !== 'core' : ($resolvedBasePath !== $coreElementsPath);
-            $elementSourceMeta[$dir] = [
-                'is_external' => $isExternal,
-                'source' => (string) $pathKey,
-            ];
-
-            if (!isset($elementsByCategory[$category])) {
-                $elementsByCategory[$category] = [];
-            }
-            $elementsByCategory[$category][$dir] = $label;
+        if (!isset($elementsByCategory[$category])) {
+            $elementsByCategory[$category] = [];
         }
+        $elementsByCategory[$category][$dir] = $label;
     }
 
     asort($elements);

@@ -194,6 +194,17 @@ final class ElementModeResolver
             $choices[$addonKey] = self::resolveAddonLabel($addonKey);
         }
 
+        // addons that ship element classes
+        foreach (\FriendsOfREDAXO\Builder\Element\Catalog::classes() as $class) {
+            $addonKey = $class::meta()->addon;
+            if ($addonKey === '') {
+                $addonKey = self::resolveAddonKeyByPath($class::path(), 'custom');
+            }
+            if ($addonKey !== '') {
+                $choices[$addonKey] = self::resolveAddonLabel($addonKey);
+            }
+        }
+
         return $choices;
     }
 

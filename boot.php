@@ -8,7 +8,6 @@
 // === PHASE 1: Config-Klassen registrieren ===
 require_once rex_path::addon('builder', 'lib/config/FrameworkConfig.php');
 require_once rex_path::addon('builder', 'lib/config/EditorConfig.php');
-require_once rex_path::addon('builder', 'lib/config/ElementRegistry.php');
 require_once rex_path::addon('builder', 'lib/config/ElementModeResolver.php');
 require_once rex_path::addon('builder', 'lib/config/MediaTypeRegistry.php');
 require_once rex_path::addon('builder', 'lib/config/ThemeProviderBridge.php');
@@ -96,6 +95,25 @@ if (rex::isBackend() && rex_addon::get('focuspoint')->isAvailable()) {
     });
 }
 
+// Block format 2 (uid, module, data, tunes): rewrite content of builder 1.x once, after all addons
+// have registered their elements (tunes are split per element). Format 1 is still read in the meantime.
+if (rex::isBackend() && null !== rex::getUser() && (int) rex_addon::get('builder')->getConfig('data_format', 1) < \FriendsOfREDAXO\Builder\Builder::DATA_FORMAT) {
+    rex_extension::register('PACKAGES_INCLUDED', static function (): void {
+        try {
+            \FriendsOfREDAXO\Builder\Content\Migration::run();
+            \FriendsOfREDAXO\Builder\Content\ModuleMigration::migrateBuilderSlices();
+            rex_addon::get('builder')->setConfig('data_format', \FriendsOfREDAXO\Builder\Builder::DATA_FORMAT);
+        } catch (Throwable $e) {
+            rex_logger::logException($e);
+        }
+    }, rex_extension::LATE);
+}
+
+// Builder module slices: the editor posts format 1, store format 2
+if (rex::isBackend()) {
+    rex_extension::register(['SLICE_ADDED', 'SLICE_UPDATED'], [\FriendsOfREDAXO\Builder\Content\ModuleMigration::class, 'onSliceSaved']);
+}
+
 // Extension Points registrieren
 rex_extension::register('PACKAGES_INCLUDED', function() {
     if (rex_addon::get('yform')->isAvailable() && class_exists('rex_yform')) {
@@ -134,6 +152,13 @@ if (rex::isBackend()) {
     rex_view::addCssFile($assetUrl('content-builder.css'));
     rex_view::addCssFile($assetUrl('css/media-list.css'));
     rex_view::addCssFile($assetUrl('content-builder-dark.css'));
+    rex_view::addCssFile($assetUrl('css/builder-panel.css'));
+    rex_view::setJsProperty('builder_i18n', [
+        'edit' => rex_i18n::msg('edit'),
+        'delete' => rex_i18n::msg('delete'),
+        'online' => rex_i18n::msg('status_online'),
+        'offline' => rex_i18n::msg('status_offline'),
+    ]);
     rex_view::addCssFile($assetUrl('divider.css'));
     rex_view::addCssFile($assetUrl('cards.css'));
     rex_view::addCssFile($backendApiUrl([
@@ -195,7 +220,7 @@ if (rex::isBackend()) {
         rex_view::addJsFile($assetUrl('demo.js'));
     }
 
-    if (in_array(rex_be_controller::getCurrentPage(), ['builder/modules', 'builder/modules_builder', 'builder/modules_single'], true)) {
+    if (in_array(rex_be_controller::getCurrentPage(), ['builder/modules'], true)) {
         rex_view::addJsFile($assetUrl('js/modules-page.js'));
     }
 }
