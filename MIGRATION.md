@@ -5,6 +5,26 @@ Diese Seite beschreibt, wie der Builder seine Inhalte speichert. Sie ist die Gru
 1. **Builder 1.x → 2.0:** innerhalb von REDAXO 5, weitgehend automatisch (siehe unten)
 2. **Builder 2.x → REDAXO 6 / fluid:** später. Datenformat und Begriffe sind dafür schon jetzt an fluid angelehnt.
 
+## Muss ich auf 2.0 wechseln?
+
+Builder 2.0 ist eine **Vorbereitung auf REDAXO 6 und fluid**. Für die Redaktion ändert sich wenig, technisch ist 2.0
+nicht kompatibel mit 1.x (neues Datenformat, Einzelmodule entfallen, entfernte Klassen, siehe unten).
+
+**Bei 1.x bleiben** ist in Ordnung, wenn ein Wechsel zu REDAXO 6 nicht geplant ist. 1.x läuft unter REDAXO 5 weiter.
+Neue Funktionen kommen nur noch in 2.x.
+
+**Auf 2.0 wechseln** lohnt sich, wenn die Website später auf REDAXO 6 / fluid umziehen soll. Dann ist vorzubereiten:
+
+1. Datensicherung anlegen und das Update zuerst auf einer Kopie der Website testen.
+2. Einzelmodule aus 1.x mit `builder:migrate --modules` in das Buildermodul umstellen (bis dahin werden sie nur noch
+   ausgegeben, nicht mehr bearbeitet).
+3. Inhalte mit `builder:migrate` in das Datenformat 2 bringen (passiert beim Speichern auch von selbst).
+4. Eigene Elemente und eigener Code: entfernte und veraltete Klassen ersetzen (Liste unter „Umstieg Builder 1.x → 2.0“).
+5. Spalten über das Spalten-Modul (fluid_columns) statt über verschachtelte Builder-Spalten anlegen, wo möglich.
+
+Was danach für REDAXO 6 noch nötig ist, steht fest, sobald fluid veröffentlicht ist. Datenformat und Begriffe
+(`uid`, `module`, `data`, `tunes`) sind schon jetzt an fluid angelehnt.
+
 ## Wo Builder-Inhalte liegen
 
 | Ort | Spalte | Inhalt |
@@ -134,8 +154,9 @@ der gespeicherten Blöcke passen bereits.
 1. **Sicherung** der Datenbank.
 2. Builder 2.0 installieren. Beim ersten Aufruf des Backends schreibt der Builder alle Inhalte auf Format 2 um
    (YForm-Felder und Buildermodule). Von Hand: `php bin/console builder:migrate` (vorher `--dry-run`).
-3. **Einzelmodule** (ein Modul pro Element, Keys `yfcb_<element>` bzw. `cb_<element>`) gibt es nicht mehr. Ihre
-   Blöcke werden auf das Buildermodul umgestellt:
+3. **Einzelmodule** (ein Modul pro Element, Keys `yfcb_<element>` bzw. `cb_<element>`) können nicht mehr angelegt
+   werden. Vorhandene werden nach dem Update weiter ausgegeben; beim Bearbeiten erscheint ein Hinweis, der Inhalt
+   bleibt beim Speichern erhalten. Zum Bearbeiten werden ihre Blöcke auf das Buildermodul umgestellt:
    ```bash
    php bin/console builder:migrate --modules --dry-run   # zeigt, was umgestellt würde
    php bin/console builder:migrate --modules             # Ziel: Modul mit Key yfcb_builder (wird angelegt)
@@ -149,8 +170,10 @@ der gespeicherten Blöcke passen bereits.
    oder nutzen `BlockData::decode()`.
 5. AddOns, die Builder-JSON selbst lesen (Suche, Inhaltsverzeichnisse): `BlockData::decode()` verwenden.
 
-Entfernt in 2.0: `Module::create()`, `Module::createByValueId()`, `Module::getSliceValueForModule()`,
-`ElementManager`, `ElementRegistry`, `TemplateEngine`, `PageBuilder`, YForm-Wert `builder_page`.
+Veraltet (laufen nur für alte Einzelmodule weiter, entfallen in 3.0): `Module::create()`,
+`Module::createByValueId()`, `Module::getSliceValueForModule()`.
+
+Entfernt in 2.0: `ElementManager`, `ElementRegistry`, `TemplateEngine`, `PageBuilder`, YForm-Wert `builder_page`.
 Ersatz für die Element-Abfragen ist `Element\Catalog` (`all()`, `get()`, `path()`, `template()`, `tunes()`).
 
 ## Checkliste für den späteren Umstieg auf REDAXO 6 / fluid

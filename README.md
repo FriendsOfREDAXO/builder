@@ -4,6 +4,10 @@ Page und Contentbuilder für REDAXO. Modular und erweiterbar.
 
 Komplexe Layouts oder Datenstrukturen visuell gestalten. Mit Builder ist das möglich.
 
+> **Builder 2.0 bereitet auf REDAXO 6 / fluid vor und ist nicht kompatibel mit 1.x.**
+> Wer keinen Wechsel zu REDAXO 6 plant, kann bei 1.x bleiben. Für den Umstieg siehe
+> [MIGRATION.md](MIGRATION.md#muss-ich-auf-20-wechseln).
+
 ## Redaktionshilfe
 
 ### Grundprinzip
