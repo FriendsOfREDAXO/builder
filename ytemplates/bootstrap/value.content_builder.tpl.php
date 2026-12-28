@@ -36,7 +36,7 @@ if ($required) {
 
 // Kompaktmodus aus Addon-Config laden
 $addon = rex_addon::get('builder');
-if ($addon->getConfig('compact_mode')) {
+if ($addon->getConfig('compact_mode', true)) {
     $fieldClass .= ' compact-mode';
 }
 

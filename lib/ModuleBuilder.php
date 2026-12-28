@@ -69,7 +69,7 @@ class ModuleBuilder
         // Kompaktmodus wie im YForm-Template: Addon-Einstellung, per Option uebersteuerbar
         $instance->compactMode = array_key_exists('compact_mode', $options)
             ? (bool) $options['compact_mode']
-            : (bool) rex_addon::get('builder')->getConfig('compact_mode', false);
+            : (bool) rex_addon::get('builder')->getConfig('compact_mode', true);
         $instance->legacyCke5Enabled = array_key_exists('legacy_cke5_enabled', $options)
             ? $instance->normalizeBool($options['legacy_cke5_enabled'])
             : false;

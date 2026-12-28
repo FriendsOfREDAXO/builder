@@ -103,7 +103,7 @@ if (!is_array($tableThemes)) {
     $tableThemes = [];
 }
 
-$compactMode = $addon->getConfig('compact_mode', false);
+$compactMode = $addon->getConfig('compact_mode', true);
 $enableOnlineToggle = $addon->getConfig('enable_online_toggle', false);
 $enableCopyPaste = $addon->getConfig('enable_copy_paste', false);
 $enableElementSearch = $addon->getConfig('enable_element_search', false);

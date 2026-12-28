@@ -53,8 +53,8 @@ builder_settings_saved = Settings have been saved.
 builder_compact_mode = Compact Mode
 builder_area_title = Content builder
 builder_empty_hint = No elements yet. Use “Add element” to insert the first one.
-builder_compact_mode_label = Enable compact mode
-builder_compact_mode_notice = In compact mode, slices are displayed without borders, backgrounds, and spacing. The toolbar remains visible.
+builder_compact_mode_label = Compact mode by default
+builder_compact_mode_notice = In compact mode elements look like on the page; the tools float above the element on hover or keyboard focus (as in fluid_columns). Editors can switch the mode per field, their choice is stored in the browser.
 
 builder_enable_online_toggle = Online/Offline per section
 builder_enable_online_toggle_label = Enable online/offline switch for individual sections
@@ -104,8 +104,8 @@ builder_slice_persist_hint = Save element updates only the current element in th
 builder_general_settings = General Settings
 
 builder_compact_mode = Compact Mode
-builder_compact_mode_label = Enable compact mode
-builder_compact_mode_notice = In compact mode, slices are displayed without borders, backgrounds, and spacing. The toolbar remains visible.
+builder_compact_mode_label = Compact mode by default
+builder_compact_mode_notice = In compact mode elements look like on the page; the tools float above the element on hover or keyboard focus (as in fluid_columns). Editors can switch the mode per field, their choice is stored in the browser.
 
 builder_enable_online_toggle = Online/Offline per section
 builder_enable_online_toggle_label = Enable online/offline switch for individual sections

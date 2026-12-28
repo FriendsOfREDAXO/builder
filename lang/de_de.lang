@@ -53,8 +53,8 @@ builder_settings_saved = Einstellungen wurden gespeichert.
 builder_compact_mode = Kompaktmodus
 builder_area_title = Content-Builder
 builder_empty_hint = Noch keine Elemente. Über „Element hinzufügen“ das erste Element einfügen.
-builder_compact_mode_label = Kompaktmodus aktivieren
-builder_compact_mode_notice = Im Kompaktmodus werden Slices ohne Rahmen, Hintergrund und Abstand angezeigt. Die Toolbar bleibt sichtbar.
+builder_compact_mode_label = Kompaktmodus als Voreinstellung
+builder_compact_mode_notice = Im Kompaktmodus sehen die Elemente aus wie auf der Seite; die Werkzeuge schweben bei Hover oder Tastaturfokus als Leiste über dem Element (wie in fluid_columns). Redakteure können den Modus je Feld umschalten, ihre Wahl wird im Browser gespeichert.
 
 builder_enable_online_toggle = Online/Offline pro Abschnitt
 builder_enable_online_toggle_label = Online/Offline-Schalter für einzelne Abschnitte aktivieren

@@ -309,58 +309,226 @@ body.rex-theme-dark .yform-content-builder {
 }
 
 /* ---------------------------------------------------------------------------
-   Compact mode: content looks like the page, header only on hover (overlay)
+   Compact mode: content looks like the page, the tools float above the block
+   as a bubble on hover or keyboard focus (as in fluid_columns / REDAXO 6).
+   opacity instead of visibility keeps the buttons reachable with Tab.
    --------------------------------------------------------------------------- */
+
+.yform-content-builder.compact-mode .content-builder-slices,
+.yform-content-builder.compact-mode .content-builder-column-slices {
+    padding-top: 18px;
+}
 
 .yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading),
 .yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover {
     position: relative;
-    margin-bottom: 0;
+    margin-bottom: 22px;
     border: 1px solid transparent;
+    border-radius: 4px;
     background: transparent;
     box-shadow: none;
 }
 
-.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover {
-    border-color: var(--cb-head-bg);
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover,
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):focus-within {
+    box-shadow: 0 0 0 2px var(--cb-section-accent);
+}
+
+/* a nested block takes the highlight from its parent */
+.yform-content-builder.compact-mode .content-builder-slice:has(.content-builder-slice:hover):hover {
+    box-shadow: 0 0 0 1px var(--cb-panel-border);
 }
 
 .yform-content-builder.compact-mode .content-builder-slice.is-offline:has(> .cb-panel-heading) {
     border: 1px dashed var(--cb-head-offline-bg);
 }
 
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-rendered {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+}
+
 .yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: -16px;
+    right: 8px;
+    left: auto;
     z-index: 100;
+    flex-wrap: nowrap;
+    gap: 2px;
+    max-width: calc(100% - 16px);
+    min-height: 0;
+    padding: 3px;
+    border-radius: 6px;
+    background: var(--cb-bubble-bg, #fff);
+    color: var(--cb-head-color);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
     transform: none;
-    border-radius: 0;
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s ease, visibility 0s linear 0.15s;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+    transition: opacity 0.12s ease-out;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading {
+    background: var(--cb-bubble-bg, #fff);
+    color: var(--cb-head-color);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading .slice-label {
+    flex: 0 1 auto;
+    padding: 0 8px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .yform-content-builder.compact-mode .content-builder-slice:hover > .slice-toolbar.cb-panel-heading,
 .yform-content-builder.compact-mode .content-builder-slice:focus-within > .slice-toolbar.cb-panel-heading,
 .yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading:has(.open) {
     opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
+    pointer-events: auto;
+}
+
+/* the parent bubble steps back while a nested block is hovered */
+.yform-content-builder.compact-mode .content-builder-slice:has(.content-builder-slice:hover) > .slice-toolbar.cb-panel-heading:not(:has(.open)) {
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* while editing the header takes its place again */
 .yform-content-builder.compact-mode .content-builder-slice.cb-is-editing > .slice-toolbar.cb-panel-heading {
     position: static;
-    opacity: 1;
-    visibility: visible;
+    flex-wrap: wrap;
+    max-width: none;
+    padding: 6px 10px 6px 15px;
+    border-radius: 0;
+    background: var(--cb-head-bg);
     box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading) > .slice-rendered {
     padding: 0;
+}
+
+/* Bubble look as in fluid: dark pill, muted label, "editieren" as the one
+   accent button, all other buttons flat */
+.yform-content-builder {
+    --cb-bubble-bg: #1e2230;
+    --cb-bubble-color: #fff;
+    --cb-bubble-muted: rgba(255, 255, 255, 0.72);
+    --cb-bubble-hover: rgba(255, 255, 255, 0.12);
+    --cb-bubble-accent: #5459d6;
+    --cb-bubble-accent-hover: #4348c4;
+    --cb-bubble-outline: #8f93e6;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading {
+    gap: 4px;
+    padding: 5px 6px 5px 12px;
+    border-radius: 10px;
+    background: var(--cb-bubble-bg);
+    color: var(--cb-bubble-color);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .slice-label {
+    padding: 0 8px 0 0;
+    color: var(--cb-bubble-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .slice-label .fa {
+    display: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group {
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn {
+    float: none;
+    min-width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px !important;
+    background: transparent;
+    color: var(--cb-bubble-color);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 30px;
+    box-shadow: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:hover,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:focus-visible,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group.open > .btn {
+    background: var(--cb-bubble-hover);
+    color: var(--cb-bubble-color);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:focus-visible {
+    outline: 2px solid var(--cb-bubble-outline);
+    outline-offset: 1px;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-edit {
+    padding: 0 12px;
+    background: var(--cb-bubble-accent);
+    color: #fff;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-edit:hover,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-edit:focus-visible {
+    background: var(--cb-bubble-accent-hover);
+}
+
+/* order as in fluid: label, edit, move, state, the rest */
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-main { order: 1; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-move { order: 2; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-state { order: 3; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group-insert { order: 4; }
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .cb-grp-copy { order: 5; }
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete {
+    order: 2;
+    color: #ff9b9b;
+    font-weight: 400;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-slice-toggle-online {
+    color: #ff9b9b;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:disabled {
+    opacity: 0.35;
+}
+
+/* thin outline around the hovered block, as in fluid */
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover,
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):focus-within {
+    box-shadow: 0 0 0 1px var(--cb-bubble-outline);
+}
+
+@media (hover: none) {
+    .yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
+        transition: none;
+    }
 }
 
 /* ------------------------------------------------------------------
