@@ -176,6 +176,7 @@ final class BlockData
         $online = !(false === $online || 0 === $online || '0' === $online || 'false' === $online);
 
         $data = is_array($item['data'] ?? null) ? $item['data'] : [];
+        $data = OfficeCleaner::cleanData($data);
         $tunes = is_array($item['tunes'] ?? null) ? $item['tunes'] : [];
 
         // Split tunes from content (format 1 and editor posts store them in data)

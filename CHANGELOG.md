@@ -11,6 +11,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 - Bearbeiten-Modus: ruhiger Formularhintergrund, grüner Rahmen um das bearbeitete Element, gleichmäßige Abstände der Aktionsknöpfe.
 - Vorschau ohne zusätzlichen Abstand oben und unten.
 - Neu erzeugte Builder-Module zeigen keine eigene Überschrift und Beschreibung mehr über dem Editor (die Kopfleiste reicht).
+- Word-/Office-Reste (bedingte Kommentare, `<o:p>`, Mso-Klassen, mso-Stile) werden beim Speichern aus allen Elementwerten entfernt (`Content\OfficeCleaner`), als Sicherheitsnetz zu TinyMCE `cleanpaste` für Quellcode-Dialog, Importe und alte Inhalte. `builder:migrate` bereinigt auch den Bestand.
 
 Neue Hauptversion: näher an fluid, vorbereitet auf REDAXO 6. Die Ausgabe auf der Website bleibt gleich. Details zum
 Umstieg und zum Datenformat: [MIGRATION.md](MIGRATION.md).

@@ -134,6 +134,7 @@ der gespeicherten Blöcke passen bereits.
 1. **Sicherung** der Datenbank.
 2. Builder 2.0 installieren. Beim ersten Aufruf des Backends schreibt der Builder alle Inhalte auf Format 2 um
    (YForm-Felder und Buildermodule). Von Hand: `php bin/console builder:migrate` (vorher `--dry-run`).
+   Dabei werden auch Word-/Office-Reste aus den Elementwerten entfernt (siehe `Content\OfficeCleaner`).
 3. **Einzelmodule** (ein Modul pro Element, Keys `yfcb_<element>` bzw. `cb_<element>`) gibt es nicht mehr. Ihre
    Blöcke werden auf das Buildermodul umgestellt:
    ```bash

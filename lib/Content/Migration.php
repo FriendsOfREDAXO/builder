@@ -11,7 +11,7 @@ use function is_string;
 
 /**
  * Rewrites stored builder content from format 1 ({id, type, online, data}) to format 2 (fluid-like
- * {uid, module, online, data, tunes}). Runs in update.php and via `console builder:migrate`.
+ * {uid, module, online, data, tunes}) and removes Office markup (see OfficeCleaner). Runs in update.php and via `console builder:migrate`.
  *
  * Only YForm fields of type content_builder are touched; values that are no block list (legacy HTML, empty)
  * stay as they are. Format 1 is still read everywhere, so an interrupted run does no harm.
@@ -52,10 +52,15 @@ final class Migration
             foreach ($rows as $row) {
                 ++$entry['rows'];
                 $value = is_string($row['v']) ? $row['v'] : '';
-                if (!BlockData::isLegacy($value)) {
+                $legacy = BlockData::isLegacy($value);
+                if (!$legacy && !OfficeCleaner::needsCleaning($value)) {
                     continue;
                 }
                 $migrated = BlockData::migrate($value);
+                if (!$legacy && json_decode($migrated, true) == json_decode($value, true)) {
+                    // format 2 without Office markup (the marker was ordinary text)
+                    continue;
+                }
                 if ($migrated === $value || '[]' === $migrated && '[]' !== trim($value)) {
                     // never replace content with an empty list
                     ++$entry['errors'];
