@@ -121,9 +121,28 @@ body.rex-theme-dark .yform-content-builder {
     pointer-events: auto;
 }
 
+/* offline: calm instead of the dark core header – same header, muted label,
+   dashed frame and dimmed preview; the red "offline" button tells the state */
+body .yform-content-builder .content-builder-slice.is-offline:has(> .cb-panel-heading) {
+    border-style: dashed;
+    border-color: var(--cb-btn-border);
+    background: var(--cb-panel-bg);
+    background-image: none;
+}
+
 .yform-content-builder .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading {
-    background: var(--cb-head-offline-bg);
-    color: var(--cb-head-offline-color);
+    background: var(--cb-head-bg);
+    color: var(--cb-head-color);
+}
+
+.yform-content-builder .content-builder-slice.is-offline > .slice-toolbar.cb-panel-heading .slice-label {
+    opacity: 0.65;
+    font-style: italic;
+}
+
+.yform-content-builder .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-rendered {
+    opacity: 0.55;
+    filter: grayscale(0.6);
 }
 
 /* nested parent toolbars stay visible (rule in content-builder.css hides them) */

@@ -27,6 +27,7 @@ plant, kann bei 1.x bleiben. Was beim Umstieg vorzubereiten ist und wie das Date
 - **Backend im REDAXO-Look:** Elemente haben eine Kopfzeile wie Blöcke im Kern – Name links, „editieren | löschen“,
   „online/offline“, Kopieren und Pfeile rechts. „Element hinzufügen“ als hellblaue Leiste wie „Block hinzufügen“,
   Spalten des Spalten-Layouts gestrichelt umrandet. Hell und dunkel.
+- Offline geschaltete Elemente fallen nicht mehr mit einem dunklen Kopf auf: gestrichelter Rahmen, gedämpfte Bezeichnung, gedimmte Vorschau, roter Knopf „offline“.
 - Builder-Kopf als schlanke Leiste: Titel, Speicherstatus als kleine Plakette (Erklärung als Tooltip), Kompaktmodus-Schalter; gleiche Leiste im Modul-Editor.
 - Leerer Builder zeigt einen Hinweis statt einer leeren Fläche.
 - Bearbeiten-Modus: ruhiger Formularhintergrund, grüner Rahmen um das bearbeitete Element, gleichmäßige Abstände der Aktionsknöpfe.
