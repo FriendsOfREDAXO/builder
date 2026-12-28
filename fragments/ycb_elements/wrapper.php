@@ -3,6 +3,11 @@
 $mode = (string) $this->getVar('mode', 'open');
 $enableSection = (bool) $this->getVar('enable_section', true);
 $enableContainer = (bool) $this->getVar('enable_container', true);
+// in a column of fluid_columns the column module renders the grid: no own section/container
+if (\FriendsOfREDAXO\Builder\Content\RenderContext::inColumn()) {
+    $enableSection = false;
+    $enableContainer = false;
+}
 $containerWidth = trim((string) $this->getVar('container_width', 'uk-container'));
 $sectionBg = trim((string) $this->getVar('section_bg', ''));
 $isContentEditPreview = 'content/edit' === rex_request('page', 'string', '');

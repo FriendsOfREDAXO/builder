@@ -44,103 +44,9 @@ function isValidBuilderModuleKey(string $moduleKey): bool
     return (bool) preg_match('/^(?:yfcb_|cb_)[a-z0-9_]+$/i', $moduleKey);
 }
 
-// Helper: Generiert Modul-Code für ein Element
-function generateModuleCode(string $elementKey, string $framework, int $valueId = 1): string
-{
-    $frameworkCode = var_export(normalizeFramework($framework), true);
-    $config = [];
-    $config = builderElementConfig($elementKey) ?? [];
-    
-    $label = isset($config['label']) ? rex_escape($config['label']) : ucfirst($elementKey);
-    
-    $code = <<<PHP
-<?php
-use FriendsOfREDAXO\Builder\Module;
-/**
- * Modul: {$label}
- * Element: {$elementKey}
- */
-
-echo Module::createByValueId('{$elementKey}', {$valueId}, '{$framework}')->renderInput();
-?>
-PHP;
-    return $code;
-}
-
-/**
- * @param array<int, string> $allowedElements
- */
-function exportAllowedElementsCode(array $allowedElements): string
-{
-    $normalizedElements = [];
-    foreach ($allowedElements as $allowedElement) {
-        $allowedElement = trim((string) $allowedElement);
-        if ($allowedElement !== '') {
-            $normalizedElements[] = $allowedElement;
-        }
-    }
-
-    return var_export(array_values(array_unique($normalizedElements)), true);
-}
-
-/**
- * @param array<int, string> $allowedElements
- */
-function generateFullBuilderInputCode(string $framework, int $valueId, array $allowedElements): string
-{
-    $allowedElementsCode = exportAllowedElementsCode($allowedElements);
-    $frameworkCode = var_export(normalizeFramework($framework), true);
-
-    return <<<PHP
-<?php
-use FriendsOfREDAXO\Builder\Module;
-/**
- * Modul: Full Builder
- * Typ: Full Builder
- */
-
-
-
-
-
-\$builder = Module::createWithValue({$valueId}, null, [
-    'framework' => {$frameworkCode},
-    'label' => rex_i18n::msg('builder_title'),
-    'description' => rex_i18n::msg('builder_intro'),
-    'allowed_elements' => {$allowedElementsCode},
-]);
-
-echo \$builder->getEditor();
-?>
-PHP;
-}
-
-/**
- * @param array<int, string> $allowedElements
- */
-function generateFullBuilderOutputCode(string $framework, int $valueId, array $allowedElements): string
-{
-    $allowedElementsCode = exportAllowedElementsCode($allowedElements);
-    $frameworkCode = var_export(normalizeFramework($framework), true);
-
-    return <<<PHP
-<?php
-use FriendsOfREDAXO\Builder\Module;
-
-\$slice = \$this->getCurrentSlice();
-\$builder = Module::createWithValue({$valueId}, \$slice->getValue({$valueId}), [
-    'framework' => {$frameworkCode},
-    'allowed_elements' => {$allowedElementsCode},
-]);
-
-echo \$builder->renderOutput();
-?>
-PHP;
-}
-
 // Bestehende Module aktualisieren (alle yfcb_* Module neu generieren)
 if (rex_post('update_all_modules', 'bool')) {
-    $moduleMode = rex_post('module_mode', 'string', 'single');
+    $moduleMode = 'full';
     $framework = normalizeFramework(rex_post('framework', 'string', 'uikit'));
     $valueId = rex_post('value_id', 'int', 1);
     $selectedElements = rex_post('elements', 'array', []);
@@ -148,10 +54,6 @@ if (rex_post('update_all_modules', 'bool')) {
     $fullModuleName = trim(rex_post('full_module_name', 'string', 'Builder'));
     if ($valueId < 1 || $valueId > 20) {
         $valueId = 1;
-    }
-
-    if ($moduleMode !== 'full') {
-        $moduleMode = 'single';
     }
 
     if ($fullModuleKey === '') {
@@ -177,8 +79,8 @@ if (rex_post('update_all_modules', 'bool')) {
             if ($existingSql->getRows() === 0) {
                 $skippedModules[] = $fullModuleName . ' (Modul nicht gefunden)';
             } else {
-                $inputCode = generateFullBuilderInputCode($framework, $valueId, $selectedElements);
-                $outputCode = generateFullBuilderOutputCode($framework, $valueId, $selectedElements);
+                $inputCode = \FriendsOfREDAXO\Builder\Content\ModuleCode::input($framework, $valueId, $selectedElements);
+                $outputCode = \FriendsOfREDAXO\Builder\Content\ModuleCode::output($framework, $valueId, $selectedElements);
 
                 $updateSql = rex_sql::factory();
                 $updateSql->setQuery(
@@ -191,53 +93,6 @@ if (rex_post('update_all_modules', 'bool')) {
                     ]
                 );
                 $updatedModules[] = $fullModuleName;
-            }
-        } else {
-            $sql = rex_sql::factory();
-            $sql->setQuery(
-                'SELECT id, `key`, `name` FROM ' . rex::getTable('module') . ' WHERE `key` LIKE :prefixYfcb OR `key` LIKE :prefixCb',
-                [':prefixYfcb' => 'yfcb_%', ':prefixCb' => 'cb_%']
-            );
-
-            while ($sql->hasNext()) {
-                $moduleKey = (string) $sql->getValue('key');
-                $moduleName = (string) $sql->getValue('name');
-
-                // Elementname aus Key ableiten: yfcb_cards -> cards, cb_cards -> cards
-                if (str_starts_with($moduleKey, 'yfcb_')) {
-                    $elementKey = substr($moduleKey, 5);
-                } elseif (str_starts_with($moduleKey, 'cb_')) {
-                    $elementKey = substr($moduleKey, 3);
-                } else {
-                    $skippedModules[] = $moduleName . ' (ungültiger Key)';
-                    $sql->next();
-                    continue;
-                }
-
-                $elementConfig = builderElementConfig($elementKey);
-
-                if (null === $elementConfig) {
-                    $skippedModules[] = $moduleName . ' (Config nicht gefunden)';
-                    $sql->next();
-                    continue;
-                }
-
-                $inputCode = generateModuleCode($elementKey, $framework, $valueId);
-                $outputCode = <<<PHP
-<?php
-use FriendsOfREDAXO\Builder\Module;
-
-echo Module::create('{$elementKey}', Module::getSliceValueForModule({$valueId}), '{$framework}', {$valueId})->renderOutput();
-?>
-PHP;
-
-                $updateSql = rex_sql::factory();
-                $updateSql->setQuery(
-                    'UPDATE ' . rex::getTable('module') . ' SET `input` = :input, `output` = :output WHERE `key` = :key',
-                    [':input' => $inputCode, ':output' => $outputCode, ':key' => $moduleKey]
-                );
-                $updatedModules[] = $moduleName;
-                $sql->next();
             }
         }
     } catch (Exception $e) {
@@ -258,14 +113,14 @@ PHP;
             $message .= '<li>' . rex_escape($name) . '</li>';
         }
         $message .= '</ul>';
-        echo rex_view::warning('Übersprungen (Element-Config fehlt): ' . $message);
+        echo rex_view::warning('Übersprungen: ' . $message);
     }
     }
 }
 
 // Module erstellen
 if (rex_post('create_modules', 'bool')) {
-    $moduleMode = rex_post('module_mode', 'string', 'single');
+    $moduleMode = 'full';
     $selectedElements = rex_post('elements', 'array', []);
     $framework = normalizeFramework(rex_post('framework', 'string', 'uikit'));
     $valueId = rex_post('value_id', 'int', 1);
@@ -273,10 +128,6 @@ if (rex_post('create_modules', 'bool')) {
     $fullModuleName = trim(rex_post('full_module_name', 'string', 'Builder'));
     if ($valueId < 1 || $valueId > 20) {
         $valueId = 1;
-    }
-
-    if ($moduleMode !== 'full') {
-        $moduleMode = 'single';
     }
 
     if ($fullModuleKey === '') {
@@ -291,8 +142,8 @@ if (rex_post('create_modules', 'bool')) {
         echo rex_view::error('Ungültiger Modul-Key "' . rex_escape($fullModuleKey) . '": Erlaubt sind nur Keys im Format <code>yfcb_...</code> oder <code>cb_...</code> mit Buchstaben, Zahlen und Unterstrich.');
     } elseif ($moduleMode === 'full') {
     
-        $inputCode = generateFullBuilderInputCode($framework, $valueId, $selectedElements);
-        $outputCode = generateFullBuilderOutputCode($framework, $valueId, $selectedElements);
+        $inputCode = \FriendsOfREDAXO\Builder\Content\ModuleCode::input($framework, $valueId, $selectedElements);
+        $outputCode = \FriendsOfREDAXO\Builder\Content\ModuleCode::output($framework, $valueId, $selectedElements);
 
         try {
             $existingSql = rex_sql::factory();
@@ -322,82 +173,9 @@ if (rex_post('create_modules', 'bool')) {
                 );
             }
 
-            echo rex_view::success('Full-Builder-Modul erstellt/aktualisiert: ' . rex_escape($fullModuleName));
+            echo rex_view::success('Buildermodul erstellt/aktualisiert: ' . rex_escape($fullModuleName));
         } catch (Exception $e) {
-            echo rex_view::error('Fehler beim Erstellen des Full-Builder-Moduls: ' . $e->getMessage());
-        }
-    } elseif (!empty($selectedElements)) {
-        $createdModules = [];
-        
-        foreach ($selectedElements as $elementKey) {
-            $elementKey = rex_escape($elementKey);
-            $elementConfig = builderElementConfig($elementKey);
-            
-            if (null === $elementConfig) {
-                continue;
-            }
-            
-            $config = $elementConfig;
-            $label = isset($config['label']) ? $config['label'] : ucfirst($elementKey);
-            $moduleKey = 'yfcb_' . $elementKey;
-            
-            // Modul-Code generieren
-            $inputCode = generateModuleCode($elementKey, $framework, $valueId);
-            
-            $outputCode = <<<PHP
-<?php
-use FriendsOfREDAXO\Builder\Module;
-
-echo Module::create('{$elementKey}', Module::getSliceValueForModule({$valueId}), '{$framework}', {$valueId})->renderOutput();
-?>
-PHP;
-            
-            // In DB eintragen
-            try {
-                // Prüfe ob Modul existiert
-                $existingSql = rex_sql::factory();
-                $existingSql->setQuery('SELECT id FROM ' . rex::getTable('module') . ' WHERE `key` = ?', [$moduleKey]);
-                
-                if ($existingSql->getRows() > 0) {
-                    // Update mit direktem SQL wegen 'key' Keyword
-                    $updateSql = rex_sql::factory();
-                    $updateSql->setQuery(
-                        'UPDATE ' . rex::getTable('module') . ' SET `name` = :name, `input` = :input, `output` = :output WHERE `key` = :key',
-                        [
-                            ':name' => $label,
-                            ':input' => $inputCode,
-                            ':output' => $outputCode,
-                            ':key' => $moduleKey
-                        ]
-                    );
-                    $createdModules[] = $label . ' (aktualisiert)';
-                } else {
-                    // Insert mit direktem SQL wegen 'key' Keyword
-                    $insertSql = rex_sql::factory();
-                    $insertSql->setQuery(
-                        'INSERT INTO ' . rex::getTable('module') . ' (`key`, `name`, `input`, `output`) VALUES (:key, :name, :input, :output)',
-                        [
-                            ':key' => $moduleKey,
-                            ':name' => $label,
-                            ':input' => $inputCode,
-                            ':output' => $outputCode
-                        ]
-                    );
-                    $createdModules[] = $label . ' (neu erstellt)';
-                }
-            } catch (Exception $e) {
-                echo rex_view::error('Fehler beim Erstellen von Modul "' . $label . '": ' . $e->getMessage());
-                continue;
-            }
-        }
-        
-        if (!empty($createdModules)) {
-            $message = '<ul>';
-            foreach ($createdModules as $module) {
-                $message .= '<li>' . rex_escape($module) . '</li>';
-            }
-            $message .= '</ul>';
-            echo rex_view::success('Module erstellt/aktualisiert: ' . $message);
+            echo rex_view::error('Fehler beim Erstellen des Buildermoduls: ' . $e->getMessage());
         }
     }
 }
@@ -468,6 +246,22 @@ if (!empty($elementsByCategory)) {
     });
 }
 
+
+// Old single modules (builder 1.x) – only a hint, conversion via console
+$legacyModulesNotice = '';
+$legacyModules = \FriendsOfREDAXO\Builder\Content\ModuleMigration::singleModules();
+if ($legacyModules !== []) {
+    $legacyList = '';
+    foreach ($legacyModules as $legacyModule) {
+        $legacyList .= '<li>' . rex_escape($legacyModule['name']) . ' <code>' . rex_escape($legacyModule['key']) . '</code> – ' . (int) $legacyModule['slices'] . ' Blöcke</li>';
+    }
+    $legacyModulesNotice = rex_view::warning(
+        '<strong>Einzelmodule aus Builder 1.x gefunden.</strong> Sie funktionieren in 2.0 nicht mehr. '
+        . 'Umstellen auf das Buildermodul: <code>php bin/console builder:migrate --modules</code> (vorher mit <code>--dry-run</code> prüfen).'
+        . '<ul>' . $legacyList . '</ul>'
+    );
+}
+
 // UI
 $hero = '';
 $hero .= '<section class="builder-hero">';
@@ -481,13 +275,12 @@ $hero .= '<div class="builder-hero__content">';
 $hero .= '<div class="builder-hero__logo" aria-hidden="true"></div>';
 $hero .= '<div class="builder-hero__copy">';
 $hero .= '<p class="builder-hero__kicker">Builder · Module</p>';
-$hero .= '<h2 class="builder-hero__title">Module aus Builder-Elementen generieren</h2>';
-$hero .= '<p class="builder-hero__lead">Erzeuge pro Element einzelne REDAXO-Module oder ein zentrales Full-Builder-Modul. Framework, erlaubte Elemente und Value-Slot steuerst du direkt hier.</p>';
+$hero .= '<h2 class="builder-hero__title">Buildermodul für Artikel</h2>';
+$hero .= '<p class="builder-hero__lead">Alle Elemente in einem REDAXO-Modul – auch in Spalten (fluid_columns). In YForm stehen dieselben Elemente über das Feld content_builder bereit.</p>';
 $hero .= '<div class="builder-hero__chips">';
-$hero .= '<span class="builder-chip">Single Module</span>';
-$hero .= '<span class="builder-chip">Full Builder</span>';
+$hero .= '<span class="builder-chip">Buildermodul</span>';
 $hero .= '<span class="builder-chip">UIkit / Bootstrap</span>';
-$hero .= '<span class="builder-chip">YFCB Keys</span>';
+$hero .= '<span class="builder-chip">fluid_columns</span>';
 $hero .= '</div>';
 $hero .= '</div>';
 $hero .= '<div class="builder-hero__stats">';
@@ -526,40 +319,16 @@ foreach ($selectedElementsRaw as $selectedElementRaw) {
     }
 }
 
-$modulesPageView = 'all';
-if (isset($builderModulesView) && is_string($builderModulesView)) {
-    $modulesPageView = trim($builderModulesView);
-} else {
-    $modulesPageView = trim(rex_request('builder_modules_view', 'string', 'all'));
-}
-if (!in_array($modulesPageView, ['all', 'full', 'single'], true)) {
-    $modulesPageView = 'all';
-}
+$modulesPageView = 'full';
+$showFullPanel = true;
 
-$showFullPanel = $modulesPageView === 'full';
-$showSinglePanel = $modulesPageView === 'single';
-
-$builderModulesOverviewUrl = rex_url::backendPage('builder/modules');
-$builderModulesFullUrl = rex_url::backendPage('builder/modules_builder');
-$builderModulesSingleUrl = rex_url::backendPage('builder/modules_single');
 
 $updatableModules = [];
-try {
-    $moduleSql = rex_sql::factory();
-    $moduleSql->setQuery(
-        'SELECT `key`, `name` FROM ' . rex::getTable('module') . ' WHERE `key` LIKE :prefixYfcb OR `key` LIKE :prefixCb ORDER BY `name` ASC',
-        [':prefixYfcb' => 'yfcb_%', ':prefixCb' => 'cb_%']
-    );
-
-    while ($moduleSql->hasNext()) {
-        $updatableModules[] = [
-            'key' => (string) $moduleSql->getValue('key'),
-            'name' => (string) $moduleSql->getValue('name'),
-        ];
-        $moduleSql->next();
+$builderModuleIds = array_keys(\FriendsOfREDAXO\Builder\Content\ModuleMigration::builderModules());
+if ($builderModuleIds !== []) {
+    foreach (rex_sql::factory()->getArray('SELECT `key`, `name` FROM ' . rex::getTable('module') . ' WHERE id IN (' . implode(',', array_map('intval', $builderModuleIds)) . ') AND `key` IS NOT NULL AND `key` <> "" ORDER BY `name`') as $moduleRow) {
+        $updatableModules[] = ['key' => (string) $moduleRow['key'], 'name' => (string) $moduleRow['name']];
     }
-} catch (Exception $e) {
-    $updatableModules = [];
 }
 
 $fragment = new rex_fragment();
@@ -589,7 +358,6 @@ $buildElementPicker = static function (string $checkboxClass, string $scopeSelec
         $html .= '</div>';
 
         foreach ($categoryElements as $elementKey => $elementLabel) {
-            $moduleKey = 'yfcb_' . $elementKey;
             $sourceInfo = $elementSourceMeta[$elementKey] ?? ['is_external' => false, 'source' => 'core'];
             $isExternal = (bool) ($sourceInfo['is_external'] ?? false);
             $source = (string) ($sourceInfo['source'] ?? 'core');
@@ -603,7 +371,7 @@ $buildElementPicker = static function (string $checkboxClass, string $scopeSelec
             $html .= ' <strong>' . rex_escape((string) $elementLabel) . '</strong> ';
             $html .= '<span class="label ' . $badgeClass . '">' . $badgeText . '</span> ';
             $html .= '<small class="builder-modules-picker__source">(' . rex_escape($source) . ')</small> ';
-            $html .= '<small class="builder-modules-picker__key">(Key: ' . rex_escape($moduleKey) . ')</small>';
+            $html .= '<small class="builder-modules-picker__key">(' . rex_escape($elementKey) . ')</small>';
             $html .= '</label>';
             $html .= '</div>';
         }
@@ -614,66 +382,31 @@ $buildElementPicker = static function (string $checkboxClass, string $scopeSelec
     return $html;
 };
 
-$sectionTitle = 'Module erstellen - klar getrennte Modi';
-if ($modulesPageView === 'full') {
-    $sectionTitle = 'Buildermodul (Full Builder)';
-} elseif ($modulesPageView === 'single') {
-    $sectionTitle = 'Einzelmodule pro Element';
-}
-$fragment->setVar('title', $sectionTitle, false);
+$fragment->setVar('title', 'Buildermodul', false);
 
 $content = '';
-$content .= '<div class="btn-group" role="group" aria-label="Modulbereiche" style="margin:0 0 14px;">';
-$content .= '<a class="btn btn-default' . ($modulesPageView === 'all' ? ' active' : '') . '" href="' . rex_escape($builderModulesOverviewUrl) . '"><i class="fa fa-compass"></i> Übersicht</a>';
-$content .= '<a class="btn btn-default' . ($modulesPageView === 'full' ? ' active' : '') . '" href="' . rex_escape($builderModulesFullUrl) . '"><i class="fa fa-cubes"></i> Buildermodul</a>';
-$content .= '<a class="btn btn-default' . ($modulesPageView === 'single' ? ' active' : '') . '" href="' . rex_escape($builderModulesSingleUrl) . '"><i class="fa fa-th-large"></i> Einzelmodule</a>';
-$content .= '</div>';
-
-$content .= $modulesPageView === 'all' ? '<p class="help-block">Diese Übersichtsseite enthält bewusst keine Formulare mehr. Öffne bitte den gewünschten Bereich über die Buttons oben.</p>' : '';
-
-if ($modulesPageView === 'all') {
-    $content .= '<div class="row" style="margin-top:8px;">';
-    $content .= '<div class="col-sm-6">';
-    $content .= '<div class="panel panel-primary">';
-    $content .= '<div class="panel-heading"><strong>Buildermodul (Full Builder)</strong></div>';
-    $content .= '<div class="panel-body">';
-    $content .= '<p>Ein zentrales Modul mit frei definierter erlaubter Elementliste für den redaktionellen Einsatz.</p>';
-    $content .= '<p><a class="btn btn-primary" href="' . rex_escape($builderModulesFullUrl) . '"><i class="fa fa-cubes"></i> Zur Buildermodul-Seite</a></p>';
-    $content .= '</div>';
-    $content .= '</div>';
-    $content .= '</div>';
-    $content .= '<div class="col-sm-6">';
-    $content .= '<div class="panel panel-default">';
-    $content .= '<div class="panel-heading"><strong>Einzelmodule</strong></div>';
-    $content .= '<div class="panel-body">';
-    $content .= '<p>Pro ausgewähltem Element wird ein eigenes REDAXO-Modul erstellt oder aktualisiert.</p>';
-    $content .= '<p><a class="btn btn-default" href="' . rex_escape($builderModulesSingleUrl) . '"><i class="fa fa-th-large"></i> Zur Einzelmodul-Seite</a></p>';
-    $content .= '</div>';
-    $content .= '</div>';
-    $content .= '</div>';
-    $content .= '</div>';
-}
+$content .= $legacyModulesNotice;
 
 if ($showFullPanel) {
 $content .= '<div class="panel panel-primary">';
-$content .= '<div class="panel-heading"><strong>Bereich A · Buildermodul (Full Builder)</strong></div>';
+$content .= '<div class="panel-heading"><strong>Buildermodul anlegen oder aktualisieren</strong></div>';
 $content .= '<div class="panel-body">';
-$content .= '<p class="help-block">Nutze diesen Bereich, wenn Redakteure in einem einzigen Modul mehrere Builder-Elemente kombinieren sollen.</p>';
+$content .= '<p class="help-block">Ein Modul für alle Elemente: Redakteure kombinieren darin beliebig viele Elemente. In Spalten (fluid_columns) wird dasselbe Modul in die Spalte gesetzt.</p>';
 $content .= '<form action="' . rex_url::currentBackendPage() . '" method="post" id="builder-modules-form-full">';
 $content .= '<input type="hidden" name="module_mode" value="full">';
 
 $content .= '<div class="row" id="full-builder-fields">';
 $content .= '<div class="col-sm-6">';
 $content .= '<div class="form-group">';
-$content .= '<label for="full_module_name"><strong>Full-Builder Modulname</strong></label>';
+$content .= '<label for="full_module_name"><strong>Modulname</strong></label>';
 $content .= '<input class="form-control" id="full_module_name" name="full_module_name" value="' . rex_escape($currentFullModuleName) . '">';
 $content .= '</div>';
 $content .= '</div>';
 $content .= '<div class="col-sm-6">';
 $content .= '<div class="form-group">';
-$content .= '<label for="full_module_key"><strong>Full-Builder Modul-Key</strong></label>';
+$content .= '<label for="full_module_key"><strong>Modul-Key</strong></label>';
 $content .= '<input class="form-control" id="full_module_key" name="full_module_key" value="' . rex_escape($currentFullModuleKey) . '" pattern="^(yfcb_|cb_).+" required="required">';
-$content .= '<small class="help-block">Wird nur im Full-Builder-Modus verwendet. Muss mit <code>yfcb_</code> oder <code>cb_</code> beginnen.</small>';
+$content .= '<small class="help-block">Muss mit <code>yfcb_</code> oder <code>cb_</code> beginnen.</small>';
 $content .= '</div>';
 $content .= '</div>';
 $content .= '</div>';
@@ -682,9 +415,9 @@ $content .= '<div id="full-builder-existing-module" class="form-group">';
 $content .= '<label for="builder-full-existing-module-preset"><strong>Vorhandenes Buildermodul übernehmen (optional)</strong></label>';
 if ($updatableModules === []) {
     $content .= '<select class="form-control" id="builder-full-existing-module-preset" disabled="disabled">';
-    $content .= '<option value="">Keine bestehenden yfcb_*/cb_*-Module gefunden</option>';
+    $content .= '<option value="">Noch kein Buildermodul vorhanden</option>';
     $content .= '</select>';
-    $content .= '<small class="help-block">Sobald ein bestehendes yfcb_*- oder cb_*-Modul vorhanden ist, kannst du hier Key und Name direkt übernehmen.</small>';
+    $content .= '<small class="help-block">Sobald ein Buildermodul existiert, kannst du hier Key und Name übernehmen.</small>';
 } else {
     $content .= '<select class="form-control" id="builder-full-existing-module-preset">';
     $content .= '<option value="">Bitte vorhandenes Modul auswählen …</option>';
@@ -725,8 +458,8 @@ $content .= '<small class="help-block">Legt fest, in welchem VALUE-Feld das Modu
 $content .= '</div>';
 
 $content .= '<div class="form-group">';
-$content .= '<label><strong>Erlaubte Elemente für das Buildermodul</strong></label>';
-$content .= '<p class="help-block">Nur diese Elemente sind später im Full-Builder-Modul auswählbar.</p>';
+$content .= '<label><strong>Erlaubte Elemente</strong></label>';
+$content .= '<p class="help-block">Nur diese Elemente sind später im Buildermodul auswählbar. Keine Auswahl = alle Elemente.</p>';
 $content .= '<p class="help-block"><span class="label label-success">intern</span> aus builder · <span class="label label-info">extern</span> aus registrierten Addons/Pfaden</p>';
 $content .= $buildElementPicker('builder-element-checkbox-full', '#builder-modules-form-full', $selectedElementsLookup);
 $content .= '</div>';
@@ -739,60 +472,7 @@ $content .= ' ';
 $content .= '<button type="submit" name="update_all_modules" value="1" class="btn btn-default">';
 $content .= '<i class="fa fa-refresh"></i> Bestehendes Buildermodul aktualisieren';
 $content .= '</button>';
-$content .= '<p class="help-block">Aktualisieren wirkt hier nur auf den angegebenen Full-Builder-Modul-Key.</p>';
-$content .= '</div>';
-
-$content .= '</form>';
-$content .= '</div>';
-$content .= '</div>';
-}
-
-if ($showSinglePanel) {
-$content .= '<div class="panel panel-default">';
-$content .= '<div class="panel-heading"><strong>Bereich B · Einzelmodule pro Element</strong></div>';
-$content .= '<div class="panel-body">';
-$content .= '<p class="help-block">Nutze diesen Bereich, wenn jedes Element als eigenes REDAXO-Modul zur Verfügung stehen soll.</p>';
-$content .= '<form action="' . rex_url::currentBackendPage() . '" method="post" id="builder-modules-form-single">';
-$content .= '<input type="hidden" name="module_mode" value="single">';
-
-$content .= '<div class="form-group">';
-$content .= '<label for="framework_single"><strong>Framework</strong></label>';
-$content .= '<input class="form-control" id="framework_single" name="framework" list="builder-framework-options-single" value="' . rex_escape($currentFramework) . '">';
-$content .= '<datalist id="builder-framework-options-single">';
-$content .= '<option value="uikit">';
-$content .= '<option value="bootstrap">';
-$content .= '<option value="plain">';
-$content .= '</datalist>';
-$content .= '<small class="help-block">Vorschläge: uikit, bootstrap, plain. Du kannst hier auch einen freien Template-Key eintragen.</small>';
-$content .= '</div>';
-
-$content .= '<div class="form-group">';
-$content .= '<label for="value_id_single"><strong>REX_VALUE Slot</strong></label>';
-$content .= '<select class="form-control" id="value_id_single" name="value_id">';
-for ($i = 1; $i <= 20; ++$i) {
-    $selected = ($currentValueId === $i) ? ' selected="selected"' : '';
-    $content .= '<option value="' . $i . '"' . $selected . '>REX_VALUE[' . $i . ']</option>';
-}
-$content .= '</select>';
-$content .= '<small class="help-block">Legt fest, in welchem VALUE-Feld das Einzelmodul seine JSON-Daten speichert und lädt.</small>';
-$content .= '</div>';
-
-$content .= '<div class="form-group">';
-$content .= '<label><strong>Elemente für Einzelmodule</strong></label>';
-$content .= '<p class="help-block">Für jedes ausgewählte Element wird ein eigenes Modul mit Key <code>yfcb_[element]</code> erstellt oder aktualisiert.</p>';
-$content .= '<p class="help-block"><span class="label label-success">intern</span> aus builder · <span class="label label-info">extern</span> aus registrierten Addons/Pfaden</p>';
-$content .= $buildElementPicker('builder-element-checkbox-single', '#builder-modules-form-single', $selectedElementsLookup);
-$content .= '</div>';
-
-$content .= '<div class="form-group">';
-$content .= '<button type="submit" name="create_modules" value="1" class="btn btn-primary">';
-$content .= '<i class="fa fa-plus"></i> Einzelmodule erstellen/aktualisieren';
-$content .= '</button>';
-$content .= ' ';
-$content .= '<button type="submit" name="update_all_modules" value="1" class="btn btn-default">';
-$content .= '<i class="fa fa-refresh"></i> Alle bestehenden Einzelmodule aktualisieren';
-$content .= '</button>';
-$content .= '<p class="help-block">Aktualisieren wirkt hier auf alle vorhandenen <code>yfcb_*</code>- und <code>cb_*</code>-Module.</p>';
+$content .= '<p class="help-block">Aktualisieren schreibt Eingabe und Ausgabe des Moduls mit dem angegebenen Key neu.</p>';
 $content .= '</div>';
 
 $content .= '</form>';
@@ -805,7 +485,7 @@ echo $fragment->parse('core/page/section.php');
 
 $overviewModalBody = '';
 $overviewModalBody .= '<div class="builder-overview-modal">';
-$overviewModalBody .= '<p class="help-block">Übersicht der aktuell registrierten Builder-Elemente inklusive Quelle und Modul-Key.</p>';
+$overviewModalBody .= '<p class="help-block">Übersicht der aktuell registrierten Builder-Elemente inklusive Quelle und Element-Key.</p>';
 
 if ($elements === []) {
     $overviewModalBody .= '<p class="text-muted">Keine Elemente gefunden.</p>';
@@ -825,7 +505,6 @@ if ($elements === []) {
         $overviewModalBody .= '<div class="panel-body" style="padding:10px 12px;">';
 
         foreach ($categoryElements as $elementKey => $elementLabel) {
-            $moduleKey = 'yfcb_' . $elementKey;
             $elementDescription = trim((string) ($elementDescriptionMeta[$elementKey] ?? ''));
             $elementVersion = trim((string) ($elementVersionMeta[$elementKey] ?? ''));
             $sourceInfo = $elementSourceMeta[$elementKey] ?? ['is_external' => false, 'source' => 'core'];
@@ -841,7 +520,7 @@ if ($elements === []) {
             }
             $overviewModalBody .= '<div class="text-muted" style="font-size:12px;line-height:1.5;margin-top:3px;">';
             $overviewModalBody .= '<strong>Version:</strong> ' . rex_escape($elementVersion !== '' ? $elementVersion : '-') . '<br>';
-            $overviewModalBody .= '<strong>Modul-Key:</strong> <code>' . rex_escape($moduleKey) . '</code>';
+            $overviewModalBody .= '<strong>Element-Key:</strong> <code>' . rex_escape($elementKey) . '</code>';
             $overviewModalBody .= '</div>';
             $overviewModalBody .= '</div>';
             $overviewModalBody .= '<div style="flex:0 0 auto;white-space:nowrap;text-align:right;align-self:flex-start;">';
@@ -879,13 +558,11 @@ echo $overviewModal;
 // Info-Box
 $infoContent = '<p><i class="fa fa-info-circle"></i> ';
 $infoContent .= '<strong>So funktioniert es:</strong><br>';
-$infoContent .= '1. Entscheide zuerst zwischen Bereich A (Buildermodul) und Bereich B (Einzelmodule)<br>';
-$infoContent .= '2. Konfiguriere im gewählten Bereich Framework, Value-Slot und Elemente<br>';
-$infoContent .= '3. Klicke auf den passenden Erstellen- oder Aktualisieren-Button des Bereichs<br>';
-$infoContent .= '4. Die Module werden automatisch in der REDAXO-Datenbank angelegt und sind sofort einsatzbereit<br>';
+$infoContent .= '1. Name, Key, Framework, Value-Slot und erlaubte Elemente festlegen<br>';
+$infoContent .= '2. „Buildermodul erstellen/aktualisieren“ legt das Modul in REDAXO an<br>';
+$infoContent .= '3. In Artikeln das Modul einsetzen – in Spalten von fluid_columns genauso<br>';
 $infoContent .= '<br>';
-$infoContent .= '<strong>Module Key Format:</strong> Einzelmodule verwenden <code>yfcb_[element-name]</code> (z.B. yfcb_cards). Für das Buildermodul kannst du Key und Name frei festlegen.<br>';
-$infoContent .= 'Du kannst die Module in deinen REDAXO-Seiten verwenden, indem du sie in dein Seitenlayout einbindest.';
+$infoContent .= 'Einzelmodule pro Element gibt es seit Builder 2.0 nicht mehr. Vorhandene Blöcke solcher Module stellt <code>builder:migrate --modules</code> auf das Buildermodul um.';
 $infoContent .= '</p>';
 
 $fragment = new rex_fragment();

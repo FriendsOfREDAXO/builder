@@ -17,12 +17,17 @@ use rex_sql;
 use rex_url;
 use Throwable;
 use FriendsOfREDAXO\Builder\Element\Catalog;
+use FriendsOfREDAXO\Builder\Content\BlockData;
+use FriendsOfREDAXO\Builder\Content\RenderContext;
 use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
 
 class ModuleBuilder
 {
     /** @var array<int, array<string, mixed>> */
     protected array $slices = [];
+
+    /** module output `$this` (article content) – used to detect columns of fluid_columns */
+    protected ?object $context = null;
     protected string $framework = 'uikit';
     protected int $valueId = 1;
     protected string $label = '';
@@ -92,6 +97,7 @@ class ModuleBuilder
         if ($instance->legacyMigrationField === '') {
             $instance->legacyMigrationField = 'text';
         }
+        $instance->context = isset($options['context']) && is_object($options['context']) ? $options['context'] : null;
         $instance->wrapperMaxWidth = $instance->normalizeWrapperMaxWidth($options['wrapper_max_width'] ?? $options['max_width'] ?? '');
 
         if ($rawValue === null || $rawValue === '') {
@@ -449,7 +455,12 @@ class ModuleBuilder
             return '';
         }
 
-        return Helper::outputRaw($jsonContent, $this->framework);
+        RenderContext::enter($this->context);
+        try {
+            return Helper::outputRaw($jsonContent, $this->framework);
+        } finally {
+            RenderContext::leave();
+        }
     }
 
     protected static function loadRawValueFromCurrentSlice(int $valueId): string
@@ -520,7 +531,8 @@ class ModuleBuilder
             $decoded = html_entity_decode($rawValue, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $data = json_decode($decoded, true);
             if (is_array($data)) {
-                return array_values($data);
+                // format 1 and 2 – the editor works on the flat shape {id, type, online, data}
+                return BlockData::toEditor($data);
             }
 
             if ($this->legacyCke5Enabled && $this->isLegacyHtmlString($decoded)) {
@@ -530,7 +542,7 @@ class ModuleBuilder
             return [];
         }
 
-        return is_array($rawValue) ? array_values($rawValue) : [];
+        return is_array($rawValue) ? BlockData::toEditor($rawValue) : [];
     }
 
     protected function isLegacyHtmlString(string $value): bool
@@ -811,6 +823,11 @@ class ModuleBuilder
     protected function getAvailableElements(): array
     {
         $elements = Catalog::all();
+
+        // in a column of fluid_columns: no columns in columns, no full-width elements
+        if (class_exists(\FriendsOfRedaxo\FluidColumns\Context::class) && \FriendsOfRedaxo\FluidColumns\Context::inColumn()) {
+            $elements = array_filter($elements, static fn (mixed $config, string $key): bool => is_array($config) && Catalog::allowedInColumn($key, $config), ARRAY_FILTER_USE_BOTH);
+        }
 
         return $this->applyPreventSelfNestingOverrides($this->filterAllowedElements($this->filterHiddenElements($elements)));
     }

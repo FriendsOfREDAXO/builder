@@ -307,3 +307,58 @@ body.rex-theme-dark .yform-content-builder {
 .yform-content-builder .content-builder-column .column-add-slice {
     margin-top: 6px !important;
 }
+
+/* ---------------------------------------------------------------------------
+   Compact mode: content looks like the page, header only on hover (overlay)
+   --------------------------------------------------------------------------- */
+
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading),
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover {
+    position: relative;
+    margin-bottom: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading):hover {
+    border-color: var(--cb-head-bg);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:has(> .cb-panel-heading) {
+    border: 1px dashed var(--cb-head-offline-bg);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    transform: none;
+    border-radius: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:hover > .slice-toolbar.cb-panel-heading,
+.yform-content-builder.compact-mode .content-builder-slice:focus-within > .slice-toolbar.cb-panel-heading,
+.yform-content-builder.compact-mode .content-builder-slice > .slice-toolbar.cb-panel-heading:has(.open) {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+/* while editing the header takes its place again */
+.yform-content-builder.compact-mode .content-builder-slice.cb-is-editing > .slice-toolbar.cb-panel-heading {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    box-shadow: none;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading) > .slice-rendered {
+    padding: 0;
+}

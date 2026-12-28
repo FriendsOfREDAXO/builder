@@ -394,4 +394,20 @@ final class Catalog
 
         return $config;
     }
+
+    /**
+     * Whether an element may be placed in a column of fluid_columns: not the columns element itself, not the
+     * section element, and not elements whose definition says 'in_columns' => false (e.g. full-width heroes).
+     *
+     * @param array<string, mixed> $config
+     */
+    public static function allowedInColumn(string $key, array $config): bool
+    {
+        if (in_array($key, ['columns', 'section'], true)) {
+            return false;
+        }
+        $allowed = $config['in_columns'] ?? true;
+
+        return false !== $allowed && 0 !== $allowed && '0' !== $allowed;
+    }
 }
