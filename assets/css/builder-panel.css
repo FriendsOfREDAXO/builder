@@ -414,16 +414,19 @@ body.rex-theme-dark .yform-content-builder {
     padding: 0;
 }
 
-/* Bubble look as in fluid: dark pill, muted label, "editieren" as the one
-   accent button, all other buttons flat */
+/* Bubble look as in fluid, in the REDAXO backend colours (be_style): slate
+   navigation tone, muted label, "editieren" in the core edit green, all other
+   buttons flat */
 .yform-content-builder {
-    --cb-bubble-bg: #1e2230;
+    --cb-bubble-bg: #324050;
     --cb-bubble-color: #fff;
-    --cb-bubble-muted: rgba(255, 255, 255, 0.72);
-    --cb-bubble-hover: rgba(255, 255, 255, 0.12);
-    --cb-bubble-accent: #5459d6;
-    --cb-bubble-accent-hover: #4348c4;
-    --cb-bubble-outline: #8f93e6;
+    --cb-bubble-muted: #9ca5b2;
+    --cb-bubble-hover: #3c4d60;
+    --cb-bubble-accent: #5bb585;
+    --cb-bubble-accent-hover: #45986c;
+    --cb-bubble-danger: #d9534f;
+    --cb-bubble-online: #5bb585;
+    --cb-bubble-outline: #4b9ad9;
 }
 
 .yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading {
@@ -500,12 +503,23 @@ body.rex-theme-dark .yform-content-builder {
 
 .yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete {
     order: 2;
-    color: #ff9b9b;
+    color: var(--cb-bubble-color);
     font-weight: 400;
 }
 
-.yform-content-builder.compact-mode .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-slice-toggle-online {
-    color: #ff9b9b;
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete:hover,
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-delete:focus-visible {
+    background: var(--cb-bubble-danger);
+    color: #fff;
+}
+
+.yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-toggle-online {
+    color: var(--cb-bubble-online);
+}
+
+.yform-content-builder.compact-mode .content-builder-slice.is-offline:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn.btn-slice-toggle-online {
+    background: var(--cb-bubble-danger);
+    color: #fff;
 }
 
 .yform-content-builder.compact-mode .content-builder-slice:not(.cb-is-editing) > .slice-toolbar.cb-panel-heading .btn-group > .btn:disabled {

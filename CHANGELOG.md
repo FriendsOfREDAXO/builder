@@ -5,7 +5,7 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
 ## [2.0.0-beta1] - unveröffentlicht
-- Kompaktmodus wie fluid_columns: Werkzeuge schweben bei Hover oder Tastaturfokus als Leiste über dem Element, Rahmen in Akzentfarbe, offline geschaltete Elemente gedimmt. Der Kompaktmodus ist jetzt Voreinstellung (abschaltbar in den Einstellungen, je Feld umschaltbar).
+- Kompaktmodus wie fluid_columns: Werkzeuge schweben bei Hover oder Tastaturfokus als Leiste in den REDAXO-Backend-Farben über dem Element (Farben per CSS-Variablen `--cb-bubble-*` je Element anpassbar), feiner Rahmen in REDAXO-Blau, offline geschaltete Elemente gedimmt. Der Kompaktmodus ist jetzt Voreinstellung (abschaltbar in den Einstellungen, je Feld umschaltbar).
 - Builder-Kopf als schlanke Leiste: Titel, Speicherstatus als kleine Plakette (Erklärung als Tooltip), Kompaktmodus-Schalter; gleiche Leiste im Modul-Editor.
 - Leerer Builder zeigt einen Hinweis statt einer leeren Fläche.
 - Bearbeiten-Modus: ruhiger Formularhintergrund, grüner Rahmen um das bearbeitete Element, gleichmäßige Abstände der Aktionsknöpfe.
