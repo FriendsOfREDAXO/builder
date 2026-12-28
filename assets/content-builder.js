@@ -281,16 +281,16 @@
             }
 
             var safeState = String(state || 'clean');
-            var text = 'Alle Änderungen sind im Datensatz gespeichert.';
+            var text = 'Alles gespeichert';
 
             $status.removeClass('is-clean is-dirty is-saving');
 
             if (safeState === 'dirty') {
                 $status.addClass('is-dirty');
-                text = 'Ungespeicherte Änderungen im Content Builder.';
+                text = 'Ungespeicherte Änderungen';
             } else if (safeState === 'saving') {
                 $status.addClass('is-saving');
-                text = 'Datensatz wird gespeichert...';
+                text = 'Wird gespeichert …';
             } else {
                 $status.addClass('is-clean');
             }

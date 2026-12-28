@@ -51,6 +51,8 @@ builder_theme_builder_missing = No theme provider is registered. Theme integrati
 builder_settings_saved = Settings have been saved.
 
 builder_compact_mode = Compact Mode
+builder_area_title = Content builder
+builder_empty_hint = No elements yet. Use “Add element” to insert the first one.
 builder_compact_mode_label = Enable compact mode
 builder_compact_mode_notice = In compact mode, slices are displayed without borders, backgrounds, and spacing. The toolbar remains visible.
 

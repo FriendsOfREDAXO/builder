@@ -362,3 +362,182 @@ body.rex-theme-dark .yform-content-builder {
 .yform-content-builder.compact-mode .content-builder-slice:has(> .cb-panel-heading) > .slice-rendered {
     padding: 0;
 }
+
+/* ------------------------------------------------------------------
+ * Builder head: one slim bar (title, save state, compact toggle)
+ * ------------------------------------------------------------------ */
+
+.yform-content-builder {
+    --cb-muted: #6c7a89;
+    --cb-form-bg: #f7f8fa;
+    --cb-state-clean: #12b55e;
+    --cb-state-dirty: #f0ad4e;
+    --cb-state-saving: #4b9ad9;
+}
+
+body.rex-theme-dark .yform-content-builder {
+    --cb-muted: rgba(255, 255, 255, 0.5);
+    --cb-form-bg: #1b252e;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .yform-content-builder {
+        --cb-muted: rgba(255, 255, 255, 0.5);
+        --cb-form-bg: #1b252e;
+    }
+}
+
+.yform-content-builder .yform-cb-head {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 15px;
+    padding: 8px 15px;
+    min-height: 40px;
+    background: var(--cb-head-bg);
+    color: var(--cb-head-color);
+    border: 1px solid var(--cb-panel-border);
+    border-left: 3px solid var(--cb-section-accent);
+}
+
+.yform-content-builder .yform-cb-head__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin-right: auto;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-start-logo {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    background-size: 16px 16px;
+}
+
+/* save state as a small pill instead of a separate box */
+.yform-content-builder .yform-cb-head .yform-cb-persist-status {
+    margin: 0;
+    padding: 2px 10px 2px 8px;
+    border: 1px solid var(--cb-btn-border);
+    border-radius: 999px;
+    background: var(--cb-btn-bg);
+    color: var(--cb-muted);
+    cursor: help;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-row {
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-text {
+    font-size: 12px;
+    font-weight: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-dot {
+    width: 8px;
+    height: 8px;
+    flex-basis: 8px;
+    box-shadow: none;
+    background: var(--cb-state-clean);
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-dirty {
+    border-color: var(--cb-state-dirty);
+    color: var(--cb-head-color);
+    background: var(--cb-btn-bg);
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-dirty .yform-cb-persist-dot {
+    background: var(--cb-state-dirty);
+    box-shadow: none;
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-saving {
+    border-color: var(--cb-state-saving);
+    background: var(--cb-btn-bg);
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-persist-status.is-saving .yform-cb-persist-dot {
+    background: var(--cb-state-saving);
+    box-shadow: none;
+    animation: cbPersistPulse 1s ease-in-out infinite;
+}
+
+@keyframes cbPersistPulse {
+    50% { opacity: 0.3; }
+}
+
+.yform-content-builder .yform-cb-head .yform-cb-compact-toggle {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--cb-head-color);
+}
+
+@media (max-width: 767px) {
+    .yform-content-builder .yform-cb-head {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+    .yform-content-builder .yform-cb-head__title {
+        flex-basis: 100%;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Empty state
+ * ------------------------------------------------------------------ */
+
+.yform-content-builder .content-builder-slices:not(:has(> .content-builder-slice))::before {
+    content: attr(data-empty-text);
+    display: block;
+    margin-bottom: 15px;
+    padding: 30px 15px;
+    text-align: center;
+    color: var(--cb-muted);
+    border: 1px dashed var(--cb-btn-border);
+    background: var(--cb-panel-bg);
+}
+
+/* ------------------------------------------------------------------
+ * Edit form and preview
+ * ------------------------------------------------------------------ */
+
+.yform-content-builder .content-builder-slice > .slice-edit-form {
+    border-top: 0;
+    background: var(--cb-form-bg);
+    color: inherit;
+}
+
+.yform-content-builder .content-builder-slice.cb-is-editing {
+    border-color: var(--cb-edit-bg);
+    box-shadow: 0 0 0 1px var(--cb-edit-bg);
+}
+
+.yform-content-builder .content-builder-slice > .slice-rendered > :first-child {
+    margin-top: 0;
+}
+
+.yform-content-builder .content-builder-slice > .slice-rendered > :last-child {
+    margin-bottom: 0;
+}
+
+.yform-content-builder .slice-edit-form .cb-slice-action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.yform-content-builder .slice-edit-form .cb-slice-action-group .btn {
+    margin: 0;
+}

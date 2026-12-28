@@ -6,6 +6,11 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
 ## [2.0.0-beta1] - unveröffentlicht
 
+- Builder-Kopf als schlanke Leiste: Titel, Speicherstatus als kleine Plakette (Erklärung als Tooltip), Kompaktmodus-Schalter; gleiche Leiste im Modul-Editor.
+- Leerer Builder zeigt einen Hinweis statt einer leeren Fläche.
+- Bearbeiten-Modus: ruhiger Formularhintergrund, grüner Rahmen um das bearbeitete Element, gleichmäßige Abstände der Aktionsknöpfe.
+- Vorschau ohne zusätzlichen Abstand oben und unten.
+
 Neue Hauptversion: näher an fluid, vorbereitet auf REDAXO 6. Die Ausgabe auf der Website bleibt gleich. Details zum
 Umstieg und zum Datenformat: [MIGRATION.md](MIGRATION.md).
 

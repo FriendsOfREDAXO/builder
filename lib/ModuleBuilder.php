@@ -337,7 +337,8 @@ class ModuleBuilder
                 </script>
             <?php else: ?>
                 <?php $compactToggleId = 'cb-compact-toggle-module-' . $this->valueId . '-' . uniqid(); ?>
-                <div class="yform-cb-module-tools">
+                <div class="yform-cb-module-tools yform-cb-head">
+                    <span class="yform-cb-head__title"><i class="builder-icon-logo yform-cb-start-logo" aria-hidden="true"></i> <?= rex_escape(rex_i18n::msg('builder_area_title')) ?></span>
                     <label class="yform-cb-compact-toggle" for="<?= $compactToggleId ?>">
                         <input type="checkbox" id="<?= $compactToggleId ?>" data-cb-compact-key="cb-compact-mode-module-<?= (int) $this->valueId ?>">
                         <span><?= rex_i18n::msg('builder_compact_mode') ?></span>
@@ -363,7 +364,7 @@ class ModuleBuilder
                     });
                 }());
                 </script>
-                <div class="content-builder-slices">
+                <div class="content-builder-slices" data-empty-text="<?= rex_escape(rex_i18n::msg('builder_empty_hint')) ?>">
                     <?php foreach ($this->slices as $index => $slice): ?>
                         <?= $this->renderEditorSlice($slice, $index, $groupedAvailableElements) ?>
                     <?php endforeach; ?>

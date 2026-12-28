@@ -51,6 +51,8 @@ builder_theme_builder_missing = Es ist kein Theme-Provider registriert. Die Them
 builder_settings_saved = Einstellungen wurden gespeichert.
 
 builder_compact_mode = Kompaktmodus
+builder_area_title = Content-Builder
+builder_empty_hint = Noch keine Elemente. Über „Element hinzufügen“ das erste Element einfügen.
 builder_compact_mode_label = Kompaktmodus aktivieren
 builder_compact_mode_notice = Im Kompaktmodus werden Slices ohne Rahmen, Hintergrund und Abstand angezeigt. Die Toolbar bleibt sichtbar.
 
