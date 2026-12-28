@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * console builder:migrate [--dry-run] [--modules [--target=yfcb_builder]]
+ * console builder:migrate [--dry-run] [--modules [--target=yfcb_builder] [--framework=uikit]]
  *
  * - rewrites builder content (YForm fields and builder module slices) to block format 2
  * - with --modules: converts slices of single modules (builder 1.x) into builder module slices
@@ -22,6 +22,7 @@ final class MigrateCommand extends rex_console_command
         $this
             ->setDescription('Rewrites stored builder content to block format 2 (uid, module, data, tunes)')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only count, do not write')
+            ->addOption('framework', null, InputOption::VALUE_REQUIRED, 'Framework of the builder module created by --modules (default: the one of the single modules)')
             ->addOption('modules', null, InputOption::VALUE_NONE, 'Convert single modules (builder 1.x) into the builder module')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'Key of the builder module for --modules (created if missing)', 'yfcb_builder');
     }
@@ -48,11 +49,20 @@ final class MigrateCommand extends rex_console_command
             } else {
                 $target = $input->getOption('target');
                 $target = is_string($target) && '' !== $target ? $target : 'yfcb_builder';
+                $frameworks = array_values(array_unique(array_map(static fn (array $m): string => $m['framework'], $singles)));
+                $framework = $input->getOption('framework');
+                $framework = is_string($framework) && '' !== $framework ? $framework : (1 === count($frameworks) ? $frameworks[0] : '');
                 if ($dryRun) {
-                    $io->table(['Module', 'Element', 'Slot', 'Slices'], array_map(static fn (array $m) => [$m['key'] ?: $m['name'], $m['element'], $m['slot'], $m['slices']], $singles));
-                    $io->note('Would convert these slices into the builder module "' . $target . '".');
-                } else {
-                    $targetId = ModuleMigration::ensureBuilderModule($target);
+                    $io->table(['Module', 'Element', 'Slot', 'Framework', 'Slices'], array_map(static fn (array $m) => [$m['key'] ?: $m['name'], $m['element'], $m['slot'], $m['framework'], $m['slices']], $singles));
+                    $io->note('Would convert these slices into the builder module "' . $target . '"' . ('' !== $framework ? ' (framework ' . $framework . ').' : '.'));
+                }
+                if ('' === $framework) {
+                    $io->error('The single modules use different frameworks (' . implode(', ', $frameworks) . '). Choose one with --framework.');
+
+                    return 1;
+                }
+                if (!$dryRun) {
+                    $targetId = ModuleMigration::ensureBuilderModule($target, 'Builder', $framework);
                     $rows = [];
                     foreach (ModuleMigration::migrateSingleModules($targetId, false) as $entry) {
                         $rows[] = [$entry['module'], $entry['element'], $entry['slices'], $entry['changed'], $entry['errors']];

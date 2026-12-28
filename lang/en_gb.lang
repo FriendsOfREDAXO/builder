@@ -192,6 +192,7 @@ builder_legacy_migration_button = Switch to the modern Content Builder
 builder_legacy_migration_denied = This content cannot be converted to the modern Content Builder at the moment.
 builder_legacy_migration_saving = The conversion is being saved. The form will then reopen with the modern Content Builder.
 builder_legacy_empty_kept = The text arrived empty although content was stored before – the editor probably did not load it. The existing content was kept and nothing was saved. Please reload the page and edit again.
+builder_legacy_single_module_notice = This module comes from builder 1.x (one module per element) and is only rendered. To edit it, convert the single modules: <code>php bin/console builder:migrate --modules</code>. The content is kept when saving.
 builder_media_list_add = Choose files
 builder_media_list_up = Move forward
 builder_media_list_down = Move back

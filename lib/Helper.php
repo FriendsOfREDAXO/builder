@@ -267,7 +267,12 @@ class Helper
     {
         $sliceType = $slice['type'] ?? '';
         $elementData = $slice['data'] ?? [];
-        
+        // inside a column (fluid_columns) the column is the section: no own section/container, for every framework
+        if (is_array($elementData) && Content\RenderContext::inColumn()) {
+            $elementData['enable_section'] = '';
+            $elementData['enable_container'] = '';
+        }
+
         if (empty($sliceType)) {
             return '';
         }

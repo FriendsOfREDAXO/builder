@@ -45,7 +45,13 @@ function isValidBuilderModuleKey(string $moduleKey): bool
 }
 
 // Bestehende Module aktualisieren (alle yfcb_* Module neu generieren)
-if (rex_post('update_all_modules', 'bool')) {
+$csrfToken = rex_csrf_token::factory('builder_modules');
+$csrfValid = (rex_post('update_all_modules', 'bool') || rex_post('create_modules', 'bool')) && $csrfToken->isValid();
+if ((rex_post('update_all_modules', 'bool') || rex_post('create_modules', 'bool')) && !$csrfValid) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+}
+
+if ($csrfValid && rex_post('update_all_modules', 'bool')) {
     $framework = normalizeFramework(rex_post('framework', 'string', 'uikit'));
     $valueId = rex_post('value_id', 'int', 1);
     $selectedElements = rex_post('elements', 'array', []);
@@ -118,7 +124,7 @@ if (rex_post('update_all_modules', 'bool')) {
 }
 
 // Module erstellen
-if (rex_post('create_modules', 'bool')) {
+if ($csrfValid && rex_post('create_modules', 'bool')) {
     $selectedElements = rex_post('elements', 'array', []);
     $framework = normalizeFramework(rex_post('framework', 'string', 'uikit'));
     $valueId = rex_post('value_id', 'int', 1);
@@ -389,6 +395,7 @@ $content .= '<div class="panel-heading"><strong>Buildermodul anlegen oder aktual
 $content .= '<div class="panel-body">';
 $content .= '<p class="help-block">Ein Modul für alle Elemente: Redakteure kombinieren darin beliebig viele Elemente. In Spalten (fluid_columns) wird dasselbe Modul in die Spalte gesetzt.</p>';
 $content .= '<form action="' . rex_url::currentBackendPage() . '" method="post" id="builder-modules-form-full">';
+$content .= $csrfToken->getHiddenField();
 $content .= '<input type="hidden" name="module_mode" value="full">';
 
 $content .= '<div class="row" id="full-builder-fields">';

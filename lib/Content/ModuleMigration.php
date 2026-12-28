@@ -28,6 +28,9 @@ use function trim;
  */
 final class ModuleMigration
 {
+    /** module code that refers to the builder class (generated code: `use FriendsOfREDAXO\Builder\Module;`) */
+    private const BUILDER_NAMESPACE = '~FriendsOfREDAXO\\\\+Builder\\\\+(?:Module|ModuleBuilder)\\b~i';
+
     /** @var array<int, int>|null module id => slot */
     private static ?array $builderModules = null;
 
@@ -49,7 +52,7 @@ final class ModuleMigration
         }
         foreach ($rows as $row) {
             $input = (string) $row['input'];
-            if (!preg_match('/(?:createWithValue|ModuleBuilder::create)\(\s*(\d+)/', $input, $m)) {
+            if (!preg_match(self::BUILDER_NAMESPACE, $input) || !preg_match('/(?<![A-Za-z0-9_])(?:Module::createWithValue|ModuleBuilder::create)\(\s*(\d+)/', $input, $m)) {
                 continue;
             }
             $slot = (int) $m[1];
@@ -62,13 +65,13 @@ final class ModuleMigration
     /**
      * Single modules of builder 1.x.
      *
-     * @return list<array{id: int, key: string, name: string, element: string, slot: int, slices: int}>
+     * @return list<array{id: int, key: string, name: string, element: string, slot: int, framework: string, slices: int}>
      */
     public static function singleModules(): array
     {
         try {
             $rows = rex_sql::factory()->getArray(
-                'SELECT m.`id`, m.`key`, m.`name`, m.`input`, (SELECT COUNT(*) FROM ' . rex::getTable('article_slice') . ' s WHERE s.module_id = m.id) AS slices
+                'SELECT m.`id`, m.`key`, m.`name`, m.`input`, m.`output`, (SELECT COUNT(*) FROM ' . rex::getTable('article_slice') . ' s WHERE s.module_id = m.id) AS slices
                  FROM ' . rex::getTable('module') . ' m WHERE m.`input` LIKE ? OR m.`input` LIKE ?',
                 ['%Module::createByValueId(%', '%Module::create(%'],
             );
@@ -78,31 +81,34 @@ final class ModuleMigration
         $modules = [];
         foreach ($rows as $row) {
             $input = (string) $row['input'];
+            $code = $input . "\n" . (string) $row['output'];
+            // only modules of builder 1.x: builder namespace and a call of Module::create…() (not SomethingModule::create())
+            if (!preg_match(self::BUILDER_NAMESPACE, $code)) {
+                continue;
+            }
             $key = (string) $row['key'];
             $element = '';
             $slot = 1;
-            if (preg_match('/createByValueId\(\s*[\'"]([A-Za-z0-9_-]+)[\'"]\s*(?:,\s*(\d+))?/', $input, $m)) {
+            if (preg_match('/(?<![A-Za-z0-9_])Module::createByValueId\(\s*[\'"]([A-Za-z0-9_-]+)[\'"]\s*(?:,\s*(\d+))?/', $input, $m)) {
                 $element = $m[1];
                 $slot = (int) ($m[2] ?? 1);
-            } elseif (preg_match('/Module::create\(\s*[\'"]([A-Za-z0-9_-]+)[\'"]/', $input, $m)) {
+            } elseif (preg_match('/(?<![A-Za-z0-9_])Module::create\(\s*[\'"]([A-Za-z0-9_-]+)[\'"]/', $input, $m)) {
                 $element = $m[1];
-            }
-            if ('' === $element) {
-                if (str_starts_with($key, 'yfcb_')) {
-                    $element = substr($key, 5);
-                } elseif (str_starts_with($key, 'cb_')) {
-                    $element = substr($key, 3);
+                if (preg_match('/(?<![A-Za-z0-9_])Module::create\(\s*[\'"][A-Za-z0-9_-]+[\'"]\s*,[^,]*,\s*[\'"][a-z0-9]+[\'"]\s*,\s*(\d+)/i', $input, $s2)) {
+                    $slot = (int) $s2[1];
                 }
             }
             if ('' === $element) {
                 continue;
             }
+            $framework = preg_match('/(?<![A-Za-z0-9_])Module::create(?:ByValueId)?\([^;]*?[\'"](uikit3?|bootstrap5?|plain)[\'"]/i', $code, $f) ? strtolower($f[1]) : 'uikit';
             $modules[] = [
                 'id' => (int) $row['id'],
                 'key' => $key,
                 'name' => (string) $row['name'],
                 'element' => $element,
                 'slot' => $slot >= 1 && $slot <= 20 ? $slot : 1,
+                'framework' => $framework,
                 'slices' => (int) $row['slices'],
             ];
         }

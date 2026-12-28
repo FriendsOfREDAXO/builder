@@ -29,6 +29,39 @@ final class BlockData
 {
     private const UID_PATTERN = '~^[A-Za-z0-9_-]{1,64}$~';
 
+    /** elements whose `data.columns` holds nested block lists (one list per column) */
+    public const NESTING_ELEMENTS = ['columns'];
+
+    /**
+     * Nested block lists in `data.columns` (one list per column) – only for nesting elements and only when every
+     * column is a list of blocks; null otherwise (a field `columns` of another element stays untouched).
+     *
+     * @param array<mixed> $data
+     * @return list<list<array<mixed>>>|null
+     */
+    public static function nestedColumns(mixed $module, array $data): ?array
+    {
+        if (!is_string($module) || !in_array($module, self::NESTING_ELEMENTS, true) || !isset($data['columns']) || !is_array($data['columns'])) {
+            return null;
+        }
+        $columns = [];
+        foreach ($data['columns'] as $column) {
+            if (!is_array($column) || !array_is_list($column)) {
+                return null;
+            }
+            $blocks = [];
+            foreach ($column as $block) {
+                if (!is_array($block) || !(isset($block['module']) || isset($block['type']))) {
+                    return null;
+                }
+                $blocks[] = $block;
+            }
+            $columns[] = $blocks;
+        }
+
+        return $columns;
+    }
+
     /**
      * Normalized list of blocks (format 2) from a stored value (format 1 or 2, JSON string or array).
      *
@@ -76,8 +109,9 @@ final class BlockData
             if (!array_key_exists('module', $item) && array_key_exists('type', $item)) {
                 return true;
             }
-            foreach ((array) (($item['data'] ?? [])['columns'] ?? []) as $column) {
-                if (is_array($column) && self::isLegacy($column)) {
+            $itemData = is_array($item['data'] ?? null) ? $item['data'] : [];
+            foreach (self::nestedColumns($item['module'] ?? $item['type'] ?? null, $itemData) ?? [] as $column) {
+                if (self::isLegacy($column)) {
                     return true;
                 }
             }
@@ -111,8 +145,9 @@ final class BlockData
         $out = [];
         foreach (self::decode($value) as $block) {
             $data = self::values($block);
-            if (isset($data['columns']) && is_array($data['columns'])) {
-                $data['columns'] = array_map(static fn (mixed $column): array => is_array($column) ? self::toEditor($column) : [], $data['columns']);
+            $columns = self::nestedColumns($block['module'], $data);
+            if (null !== $columns) {
+                $data['columns'] = array_map(static fn (array $column): array => self::toEditor($column), $columns);
             }
             $out[] = ['id' => $block['uid'], 'type' => $block['module'], 'online' => $block['online'], 'data' => $data];
         }
@@ -176,7 +211,6 @@ final class BlockData
         $online = !(false === $online || 0 === $online || '0' === $online || 'false' === $online);
 
         $data = is_array($item['data'] ?? null) ? $item['data'] : [];
-        $data = OfficeCleaner::cleanData($data);
         $tunes = is_array($item['tunes'] ?? null) ? $item['tunes'] : [];
 
         // Split tunes from content (format 1 and editor posts store them in data)
@@ -190,8 +224,9 @@ final class BlockData
             }
         }
 
-        if (isset($data['columns']) && is_array($data['columns'])) {
-            $data['columns'] = array_values(array_map(static fn (mixed $column): array => is_array($column) ? self::decode($column) : [], $data['columns']));
+        $columns = self::nestedColumns($module, $data);
+        if (null !== $columns) {
+            $data['columns'] = array_map(static fn (array $column): array => self::decode($column), $columns);
         }
 
         return ['uid' => $uid, 'module' => $module, 'online' => $online, 'data' => $data, 'tunes' => $tunes];
@@ -211,8 +246,9 @@ final class BlockData
                 continue;
             }
             $data = is_array($block['data'] ?? null) ? $block['data'] : [];
-            if (isset($data['columns']) && is_array($data['columns'])) {
-                $data['columns'] = array_map(static fn (mixed $column): array => is_array($column) ? self::export($column) : [], $data['columns']);
+            $columns = self::nestedColumns($block['module'] ?? null, $data);
+            if (null !== $columns) {
+                $data['columns'] = array_map(static fn (array $column): array => self::export($column), $columns);
             }
             $tunes = is_array($block['tunes'] ?? null) ? $block['tunes'] : [];
             $out[] = [
@@ -238,7 +274,9 @@ final class BlockData
                 if (!$block['online']) {
                     continue;
                 }
-                $collect = static function (mixed $v) use (&$collect, &$parts): void {
+                $columns = self::nestedColumns($block['module'], $block['data']);
+                $nested = null !== $columns;
+                $collect = static function (mixed $v) use (&$collect, &$parts, $nested): void {
                     if (is_string($v)) {
                         if (str_contains($v, '<') || preg_match('~\s~u', $v)) {
                             $plain = trim((string) preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags(str_replace(['<br', '</p>', '</li>', '</h'], [' <br', ' </p>', ' </li>', ' </h'], $v)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
@@ -251,17 +289,15 @@ final class BlockData
                     }
                     if (is_array($v)) {
                         foreach ($v as $k => $item) {
-                            if (!in_array($k, ['columns'], true)) {
+                            if (!$nested || 'columns' !== $k) {
                                 $collect($item);
                             }
                         }
                     }
                 };
                 $collect($block['data']);
-                foreach ((array) ($block['data']['columns'] ?? []) as $column) {
-                    if (is_array($column)) {
-                        $walk($column);
-                    }
+                foreach ($columns ?? [] as $column) {
+                    $walk(self::decode($column));
                 }
             }
         };
