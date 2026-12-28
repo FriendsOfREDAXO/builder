@@ -146,6 +146,13 @@ if (rex::isBackend()) {
     rex_view::addCssFile($assetUrl('content-builder.css'));
     rex_view::addCssFile($assetUrl('css/media-list.css'));
     rex_view::addCssFile($assetUrl('content-builder-dark.css'));
+    rex_view::addCssFile($assetUrl('css/builder-panel.css'));
+    rex_view::setJsProperty('builder_i18n', [
+        'edit' => rex_i18n::msg('edit'),
+        'delete' => rex_i18n::msg('delete'),
+        'online' => rex_i18n::msg('status_online'),
+        'offline' => rex_i18n::msg('status_offline'),
+    ]);
     rex_view::addCssFile($assetUrl('divider.css'));
     rex_view::addCssFile($assetUrl('cards.css'));
     rex_view::addCssFile($backendApiUrl([

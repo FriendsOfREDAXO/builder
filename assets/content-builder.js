@@ -1713,7 +1713,7 @@
             } else {
                 // Gerenderte Ansicht ausblenden
                 $slice.find('.slice-rendered').hide();
-                $slice.find('.slice-toolbar').hide();
+                $slice.addClass('cb-is-editing');
                 
                 // Edit-Form anzeigen
                 var $editForm = $slice.children('.slice-edit-form');
@@ -2649,7 +2649,7 @@
                 this.destroyTinyMCEInContainer($slice);
                 $slice.children('.slice-edit-form').hide();
                 $slice.find('.slice-rendered').show();
-                $slice.find('.slice-toolbar').show();
+                $slice.removeClass('cb-is-editing');
             }
 
             this.clearEditDirty($slice);
@@ -3224,6 +3224,87 @@
                 // Addon-Quellen/Filtern in den Builder-Einstellungen.
                 self.updateMainAddDropdown($builder, availableElements);
             });
+
+            $('.yform-content-builder .content-builder-slice > .slice-toolbar').each(function() {
+                self.decorateToolbar($(this));
+            });
+        },
+
+        /**
+         * Gives every slice toolbar the REDAXO core panel look (as in fluid):
+         * title left, "editieren | löschen", "online", copy and move buttons right.
+         * Works on toolbar markup from all sources (PHP templates and JS),
+         * is idempotent and keeps the button classes the click handlers use.
+         */
+        decorateToolbar: function($toolbar) {
+            if (!$toolbar || $toolbar.length === 0) {
+                return;
+            }
+            var t = function(key, fallback) {
+                var i18n = (window.rex && window.rex.builder_i18n) || {};
+                return i18n[key] || fallback;
+            };
+            var $slice = $toolbar.parent('.content-builder-slice');
+            $toolbar.addClass('cb-panel-heading');
+
+            var setText = function($btn, cls, text) {
+                if ($btn.length === 0) {
+                    return;
+                }
+                $btn.addClass(cls);
+                if ($btn.children('.cb-btn-text').length === 0) {
+                    $btn.append($('<span class="cb-btn-text"></span>'));
+                }
+                $btn.children('.cb-btn-text').text(text);
+            };
+            var group = function(name) {
+                var $g = $toolbar.children('.cb-grp-' + name);
+                if ($g.length === 0) {
+                    $g = $('<div class="btn-group btn-group-xs cb-grp cb-grp-' + name + '"></div>');
+                    $toolbar.append($g);
+                }
+                return $g;
+            };
+
+            var $edit = $toolbar.children('.btn-slice-edit');
+            var $delete = $toolbar.children('.btn-slice-delete');
+            var $online = $toolbar.children('.btn-slice-toggle-online');
+            var $copy = $toolbar.children('.btn-slice-copy');
+            var $moves = $toolbar.children('.btn-slice-move-up, .btn-slice-move-down, .btn-slice-move');
+
+            if ($edit.length || $delete.length) {
+                var $main = group('main');
+                $main.append($edit).append($delete);
+            }
+            setText($toolbar.find('.btn-slice-edit'), 'btn-edit', t('edit', 'editieren'));
+            setText($toolbar.find('.btn-slice-delete'), 'btn-delete', t('delete', 'löschen'));
+            $toolbar.find('.btn-slice-delete').removeClass('btn-danger').addClass('btn-default');
+
+            if ($online.length) {
+                group('state').append($online);
+            }
+            var $onlineBtn = $toolbar.find('.btn-slice-toggle-online');
+            if ($onlineBtn.length) {
+                var isOnline = $slice.attr('data-slice-online') !== '0' && !$slice.hasClass('is-offline');
+                $onlineBtn.toggleClass('rex-online', isOnline).toggleClass('rex-offline', !isOnline);
+                setText($onlineBtn, 'cb-btn-online', isOnline ? t('online', 'online') : t('offline', 'offline'));
+            }
+
+            if ($copy.length) {
+                group('copy').append($copy);
+            }
+            if ($moves.length) {
+                group('move').append($moves);
+            }
+            $toolbar.find('.btn-slice-move-up, .btn-slice-move-down, .btn-slice-move').addClass('btn-move');
+
+            // fixed order: label, insert, main, state, copy, move
+            ['main', 'state', 'copy', 'move'].forEach(function(name) {
+                var $g = $toolbar.children('.cb-grp-' + name);
+                if ($g.length) {
+                    $toolbar.append($g);
+                }
+            });
         },
 
         updateMainAddDropdown: function($builder, availableElements) {
@@ -3539,6 +3620,10 @@
             var $btn = $slice.find('> .slice-toolbar .btn-slice-toggle-online').first();
             if ($btn.length === 0) {
                 $btn = $slice.children('.slice-toolbar').find('.btn-slice-toggle-online').first();
+            }
+            if ($btn.hasClass('cb-btn-online')) {
+                $btn.toggleClass('rex-online', newOnline).toggleClass('rex-offline', !newOnline);
+                $btn.children('.cb-btn-text').text(newOnline ? (((window.rex && window.rex.builder_i18n) || {}).online || 'online') : (((window.rex && window.rex.builder_i18n) || {}).offline || 'offline'));
             }
             var $icon = $btn.find('i');
             if (newOnline) {
