@@ -181,7 +181,7 @@ final class Catalog
         }
 
         $candidates = [];
-        foreach (Platform::extension('BUILDER_ELEMENT_PATHS', []) as $customPath) {
+        foreach ((array) Platform::extension('BUILDER_ELEMENT_PATHS', []) as $customPath) {
             if (is_string($customPath) && '' !== $customPath) {
                 $candidates[] = rtrim($customPath, '/\\') . '/' . $key;
             }
@@ -215,7 +215,7 @@ final class Catalog
         }
 
         $sources = [];
-        foreach (Platform::extension('BUILDER_ELEMENT_PATHS', []) as $customPath) {
+        foreach ((array) Platform::extension('BUILDER_ELEMENT_PATHS', []) as $customPath) {
             if (is_string($customPath) && '' !== $customPath) {
                 $sources[] = rtrim($customPath, '/\\');
             }
@@ -373,6 +373,7 @@ final class Catalog
             return null;
         }
 
+        $config = array_filter($config, 'is_string', ARRAY_FILTER_USE_KEY);
         $config['_source'] = $source;
         $config['_path'] = $elementPath;
         $config['_addon'] = ElementModeResolver::resolveAddonKeyByPath($basePath, $source);

@@ -4,6 +4,42 @@ Alle wesentlichen Änderungen an diesem Projekt werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
+## [2.0.0-beta1] - unveröffentlicht
+
+Neue Hauptversion: näher an fluid, vorbereitet auf REDAXO 6. Die Ausgabe auf der Website bleibt gleich. Details zum
+Umstieg und zum Datenformat: [MIGRATION.md](MIGRATION.md).
+
+### Neu
+- **Datenformat 2 wie in fluid:** Jeder Block wird als `{uid, module, online, data, tunes}` gespeichert. Inhalt
+  (`data`) und Darstellung (`tunes`: Abschnitt, Container, Hintergrund, Abstände) sind getrennt, jeder Block hat eine
+  feste ID. Vorhandene Inhalte werden beim ersten Aufruf des Backends umgeschrieben; Format 1 wird weiter gelesen.
+- **Elemente als Klassen:** `#[AsElement('key', 'Label', icon:, category:)]` auf einer Klasse, die von
+  `Element\Element` erbt (`fields()`, `fieldGroups()`, `tunes()`). Registrierung mit `Catalog::register()` oder über
+  `BUILDER_ELEMENTS`. Ordner-Elemente mit `config.php` funktionieren weiter.
+- **Element-Katalog** `Element\Catalog` für alle Abfragen (Elemente, Pfade, Templates, Tunes).
+- **Konsole:** `builder:migrate` (mit `--dry-run`) schreibt Inhalte auf Format 2 um, `--modules` stellt alte
+  Einzelmodule auf das Buildermodul um.
+- **Spalten mit fluid_columns:** Das Buildermodul lässt sich in Spalten setzen. Dort geben Elemente keinen eigenen
+  Abschnitt und Container aus, `columns`, `section` und Elemente mit `'in_columns' => false` stehen nicht zur
+  Auswahl. `Content\RenderContext::inColumn()` und `share()` für eigene Templates.
+- **Backend im REDAXO-Look:** Elemente haben eine Kopfzeile wie Blöcke im Kern – Name links, „editieren | löschen“,
+  „online/offline“, Kopieren und Pfeile rechts. „Element hinzufügen“ als hellblaue Leiste wie „Block hinzufügen“,
+  Spalten des Spalten-Layouts gestrichelt umrandet. Hell und dunkel.
+- **Kompaktmodus:** Die Kopfzeile erscheint nur beim Überfahren mit der Maus, der Inhalt sieht fast aus wie auf der
+  Website.
+
+### Geändert
+- **Nur noch das Buildermodul:** Elemente laufen in YForm (`content_builder`), im Buildermodul und – über das
+  Buildermodul – in Spalten. Die Seite „Module“ legt nur noch das Buildermodul an.
+- Blöcke im Buildermodul werden im Format 2 gespeichert.
+- Beim Bearbeiten bleibt die Kopfzeile des Elements stehen.
+
+### Entfernt
+- Einzelmodule pro Element (`Module::create()`, `Module::createByValueId()`, `Module::getSliceValueForModule()`,
+  Seite „Einzelmodule“). Vorhandene Blöcke stellt `builder:migrate --modules` um.
+- `ElementManager`, `Config\ElementRegistry`, `TemplateEngine`, `PageBuilder` und der YForm-Wert `builder_page`
+  samt `builder.js` und den PageBuilder-Elementen. Ersatz: `Element\Catalog`, `Content\BlockData`.
+
 ## [1.10.0] - 2026-12-10
 
 ### Neu

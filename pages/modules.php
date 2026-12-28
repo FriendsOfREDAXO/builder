@@ -46,7 +46,6 @@ function isValidBuilderModuleKey(string $moduleKey): bool
 
 // Bestehende Module aktualisieren (alle yfcb_* Module neu generieren)
 if (rex_post('update_all_modules', 'bool')) {
-    $moduleMode = 'full';
     $framework = normalizeFramework(rex_post('framework', 'string', 'uikit'));
     $valueId = rex_post('value_id', 'int', 1);
     $selectedElements = rex_post('elements', 'array', []);
@@ -64,7 +63,7 @@ if (rex_post('update_all_modules', 'bool')) {
         $fullModuleName = 'Builder';
     }
 
-    if ($moduleMode === 'full' && !isValidBuilderModuleKey($fullModuleKey)) {
+    if (!isValidBuilderModuleKey($fullModuleKey)) {
         echo rex_view::error('Ungültiger Modul-Key "' . rex_escape($fullModuleKey) . '": Erlaubt sind nur Keys im Format <code>yfcb_...</code> oder <code>cb_...</code> mit Buchstaben, Zahlen und Unterstrich.');
     } else {
 
@@ -72,7 +71,7 @@ if (rex_post('update_all_modules', 'bool')) {
     $skippedModules = [];
 
     try {
-        if ($moduleMode === 'full') {
+        {
             $existingSql = rex_sql::factory();
             $existingSql->setQuery('SELECT id FROM ' . rex::getTable('module') . ' WHERE `key` = :key', [':key' => $fullModuleKey]);
 
@@ -120,7 +119,6 @@ if (rex_post('update_all_modules', 'bool')) {
 
 // Module erstellen
 if (rex_post('create_modules', 'bool')) {
-    $moduleMode = 'full';
     $selectedElements = rex_post('elements', 'array', []);
     $framework = normalizeFramework(rex_post('framework', 'string', 'uikit'));
     $valueId = rex_post('value_id', 'int', 1);
@@ -138,9 +136,9 @@ if (rex_post('create_modules', 'bool')) {
         $fullModuleName = 'Builder';
     }
 
-    if ($moduleMode === 'full' && !isValidBuilderModuleKey($fullModuleKey)) {
+    if (!isValidBuilderModuleKey($fullModuleKey)) {
         echo rex_view::error('Ungültiger Modul-Key "' . rex_escape($fullModuleKey) . '": Erlaubt sind nur Keys im Format <code>yfcb_...</code> oder <code>cb_...</code> mit Buchstaben, Zahlen und Unterstrich.');
-    } elseif ($moduleMode === 'full') {
+    } else {
     
         $inputCode = \FriendsOfREDAXO\Builder\Content\ModuleCode::input($framework, $valueId, $selectedElements);
         $outputCode = \FriendsOfREDAXO\Builder\Content\ModuleCode::output($framework, $valueId, $selectedElements);
@@ -319,8 +317,6 @@ foreach ($selectedElementsRaw as $selectedElementRaw) {
     }
 }
 
-$modulesPageView = 'full';
-$showFullPanel = true;
 
 
 $updatableModules = [];
@@ -387,7 +383,7 @@ $fragment->setVar('title', 'Buildermodul', false);
 $content = '';
 $content .= $legacyModulesNotice;
 
-if ($showFullPanel) {
+{
 $content .= '<div class="panel panel-primary">';
 $content .= '<div class="panel-heading"><strong>Buildermodul anlegen oder aktualisieren</strong></div>';
 $content .= '<div class="panel-body">';

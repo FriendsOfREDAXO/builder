@@ -166,6 +166,7 @@ builder_docs_section_tutorial = Tutorial
 builder_docs_section_api = API-Dokumentation
 builder_docs_section_dev = Developer Guide
 builder_docs_section_schema = Schema-Referenz
+builder_docs_section_migration = Migration
 builder_docs_section_changelog = Changelog
 builder_docs_search_placeholder = Dokumentation durchsuchen
 builder_docs_search_results = Suchergebnisse

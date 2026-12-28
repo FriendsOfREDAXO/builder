@@ -10,7 +10,7 @@ use ReflectionClass;
  *
  * Metadata comes from the attribute #[AsElement], the form from fields() / fieldGroups(). The output stays a plain
  * PHP template per framework in `path()/templates/{uikit|bootstrap|plain}.php`; it receives `$elementData` (all
- * values of the block, tunes included), `$block` (uid, module, data, tunes) and `$framework`.
+ * values of the block, tunes included), `$sliceType` (element key) and `$framework`.
  *
  * The field arrays are the same as in config.php (type, label, default, choices, visible_if, col …), so an existing
  * folder element becomes a class by moving the return array into fields().

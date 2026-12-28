@@ -157,7 +157,7 @@ final class BlockData
     }
 
     /**
-     * @param array<string, mixed> $item
+     * @param array<mixed> $item
      * @return array{uid: string, module: string, online: bool, data: array<string, mixed>, tunes: array<string, mixed>}|null
      */
     private static function block(array $item): ?array
@@ -199,21 +199,24 @@ final class BlockData
     /**
      * Blocks prepared for json_encode (empty data/tunes as objects, nested columns exported).
      *
-     * @param list<array<string, mixed>> $blocks
+     * @param array<mixed> $blocks
      * @return list<array<string, mixed>>
      */
     private static function export(array $blocks): array
     {
         $out = [];
         foreach ($blocks as $block) {
+            if (!is_array($block)) {
+                continue;
+            }
             $data = is_array($block['data'] ?? null) ? $block['data'] : [];
             if (isset($data['columns']) && is_array($data['columns'])) {
                 $data['columns'] = array_map(static fn (mixed $column): array => is_array($column) ? self::export($column) : [], $data['columns']);
             }
             $tunes = is_array($block['tunes'] ?? null) ? $block['tunes'] : [];
             $out[] = [
-                'uid' => (string) ($block['uid'] ?? self::uid()),
-                'module' => (string) ($block['module'] ?? ''),
+                'uid' => is_string($block['uid'] ?? null) && '' !== $block['uid'] ? $block['uid'] : self::uid(),
+                'module' => is_string($block['module'] ?? null) ? $block['module'] : '',
                 'online' => is_bool($block['online'] ?? null) ? $block['online'] : true,
                 'data' => [] === $data ? new \stdClass() : $data,
                 'tunes' => [] === $tunes ? new \stdClass() : $tunes,

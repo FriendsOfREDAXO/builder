@@ -46,7 +46,8 @@ final class MigrateCommand extends rex_console_command
             if ([] === $singles) {
                 $io->note('No single modules found.');
             } else {
-                $target = (string) $input->getOption('target');
+                $target = $input->getOption('target');
+                $target = is_string($target) && '' !== $target ? $target : 'yfcb_builder';
                 if ($dryRun) {
                     $io->table(['Module', 'Element', 'Slot', 'Slices'], array_map(static fn (array $m) => [$m['key'] ?: $m['name'], $m['element'], $m['slot'], $m['slices']], $singles));
                     $io->note('Would convert these slices into the builder module "' . $target . '".');

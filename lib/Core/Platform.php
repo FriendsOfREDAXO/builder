@@ -41,7 +41,11 @@ final class Platform
         rex_addon::get(self::ADDON)->setConfig($key, $value);
     }
 
-    /** Path inside an addon (default: builder) */
+    /**
+     * Path inside an addon (default: builder).
+     *
+     * @param non-empty-string $addon
+     */
     public static function addonPath(string $path = '', string $addon = self::ADDON): string
     {
         return rex_path::addon($addon, $path);
@@ -61,10 +65,9 @@ final class Platform
     /**
      * Runs an extension point and returns the (possibly changed) subject.
      *
-     * @template T
-     * @param T $subject
+     * Extensions may return anything – callers check the type of the result.
+     *
      * @param array<string, mixed> $params
-     * @return T
      */
     public static function extension(string $name, mixed $subject, array $params = []): mixed
     {

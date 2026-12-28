@@ -137,7 +137,7 @@ class Helper
         // Format 1 and 2 – blocks in the flat shape {id, type, online, data} with tunes merged into data
         $slices = BlockData::toEditor($jsonContent);
         
-        if (!is_array($slices) || empty($slices)) {
+        if ($slices === []) {
             return '';
         }
         
@@ -457,10 +457,6 @@ class Helper
     {
         $slices = BlockData::toEditor($jsonContent);
         $images = [];
-        
-        if (!is_array($slices)) {
-            return $images;
-        }
         
         foreach ($slices as $slice) {
             // Offline geschaltete Slices überspringen

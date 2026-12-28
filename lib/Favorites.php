@@ -2,7 +2,6 @@
 
 namespace FriendsOfREDAXO\Builder;
 
-use FriendsOfREDAXO\Builder\Config\ElementModeResolver;
 use rex_addon;
 use rex_config;
 use rex_csrf_token;

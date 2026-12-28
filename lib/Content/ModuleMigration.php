@@ -10,6 +10,7 @@ use Throwable;
 
 use function html_entity_decode;
 use function is_array;
+use function is_numeric;
 use function is_string;
 use function json_decode;
 use function preg_match;
@@ -116,8 +117,10 @@ final class ModuleMigration
      */
     public static function onSliceSaved(rex_extension_point $ep): mixed
     {
-        $sliceId = (int) $ep->getParam('slice_id');
-        $moduleId = (int) $ep->getParam('module_id');
+        $sliceId = $ep->getParam('slice_id');
+        $moduleId = $ep->getParam('module_id');
+        $sliceId = is_numeric($sliceId) ? (int) $sliceId : 0;
+        $moduleId = is_numeric($moduleId) ? (int) $moduleId : 0;
         $slot = self::builderModules()[$moduleId] ?? 0;
         if ($sliceId > 0 && $slot > 0) {
             self::normalizeSlice($sliceId, $slot);

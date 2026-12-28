@@ -160,41 +160,36 @@ echo $contentBuilder->renderOutput();
 ?>
 ```
 
-### B. Single Element API (Einzelnes Element)
+### B. Elemente in Spalten (fluid_columns)
 
-Verwende einzelne Content Builder Elemente direkt in Modulen.
-
-Empfohlen ist die Slot-basierte Schreibweise mit `createByValueId(...)`.
-
-**INPUT:**
-```php
-<?php
-use FriendsOfREDAXO\Builder\Module;
-
-echo Module::createByValueId('gallery', 1, 'bootstrap')->renderInput();
-?>
-```
-
-**OUTPUT:**
-```php
-<?php
-use FriendsOfREDAXO\Builder\Module;
-
-echo Module::createByValueId('gallery', 1, 'uikit')->renderOutput();
-?>
-```
-
-**Abwärtskompatibilität:**
-
-Die alte Schreibweise bleibt gültig:
+Einzelmodule pro Element gibt es seit 2.0 nicht mehr. Für Spalten setzt man das **Buildermodul in die Spalte**
+von fluid_columns. Damit der Builder die Spalte erkennt, übergibt die Ausgabe `$this` als `context` (die Seite
+„Module“ des Builders erzeugt den Code so):
 
 ```php
 <?php
 use FriendsOfREDAXO\Builder\Module;
 
-echo Module::create('gallery', 'REX_VALUE[1]', 'uikit')->renderOutput();
+$slice = $this->getCurrentSlice();
+echo Module::createWithValue(1, $slice->getValue(1), [
+    'framework' => 'uikit',
+    'context' => $this,
+])->renderOutput();
 ?>
 ```
+
+In einer Spalte geben Elemente keinen eigenen Abschnitt/Container aus, und der Editor bietet `columns`, `section`
+und Elemente mit `'in_columns' => false` nicht an. Abfrage in eigenen Templates:
+
+```php
+use FriendsOfREDAXO\Builder\Content\RenderContext;
+
+if (RenderContext::inColumn()) { /* ohne eigenen Container */ }
+$share = RenderContext::share(); // z. B. 0.5 in einer 50/50-Spalte
+```
+
+Alte Einzelmodule stellt `php bin/console builder:migrate --modules` auf das Buildermodul um, siehe
+[MIGRATION.md](MIGRATION.md).
 
 ### Modul-Optionen (Auszug)
 
@@ -1203,7 +1198,7 @@ Mehrfachwerte-Beispiel:
 
 Scope:
 
-- Funktioniert in YForm-Editoren und Modul-Editoren (`Module::createWithValue()`, `Module::createByValueId()`), da dieselbe Render-/JS-Logik genutzt wird.
+- Funktioniert in YForm-Editoren und im Buildermodul (`Module::createWithValue()`), da dieselbe Render-/JS-Logik genutzt wird.
 
 ### WICHTIG: Demo-Elemente
 
@@ -1765,55 +1760,32 @@ $editorType = EditorConfig::getEditorTypeForProfile('default');
 // => 'tinymce' oder 'ckeditor5'
 ```
 
-### ElementRegistry
+### Element\Catalog
+
+Alle Elemente (Klassen und Ordner) laufen über den Katalog:
 
 ```php
-use FriendsOfREDAXO\Builder\Config\ElementRegistry;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 
-// Alle bundled Elements
-$bundled = ElementRegistry::getBundledElements();
-// => ['section', 'headline', 'starter_text', ...]
-
-// Prüfen ob bundled
-if (ElementRegistry::isBundledElement('starter_text')) {
-    // ...
-}
-
-// Alle Element-Pfade
-$paths = ElementRegistry::getElementPaths();
-// => ['core' => '/path/to/elements', 'klxm_elements' => '/path/to/klxm/elements']
-
-// Elemente aus Pfad
-$elements = ElementRegistry::getElementsFromPath('klxm_elements');
-// => ['cards', 'hero_banner', ...]
-
-// Alle Elemente (bundled + extern)
-$all = ElementRegistry::getAllElements();
-
-// Element-Config laden
-$config = ElementRegistry::getElementConfig('starter_text');
+Catalog::all();                       // Elemente, die der Editor anbietet (key => Definition)
+Catalog::everything();                // auch nicht angebotene (z. B. für die Doku-Seiten)
+Catalog::get('starter_text');         // Definition eines Elements oder null
+Catalog::path('starter_text');        // Ordner (Templates, lang)
+Catalog::template('starter_text', 'uikit'); // Template-Datei für ein Framework (Fallback plain/uikit/bootstrap)
+Catalog::tunes('starter_text');       // Feldnamen, die als Tunes gespeichert werden
+Catalog::bundled();                   // mitgelieferte Elemente
+Catalog::register(MyElement::class);  // Element-Klassen registrieren (boot.php)
 ```
 
-### TemplateEngine
+### Content\BlockData
 
 ```php
-use FriendsOfREDAXO\Builder\TemplateEngine;
+use FriendsOfREDAXO\Builder\Content\BlockData;
 
-// Template mit Framework-Dispatch rendern
-$html = TemplateEngine::render('wrapper', $data, 'bootstrap');
-// Lädt: elements/wrapper/templates/bootstrap.php
-
-// Fragment rendern
-$html = TemplateEngine::renderFragment('ycb_elements/wrapper', $data, 'uikit');
-
-// Prüfen ob Template existiert
-if (TemplateEngine::hasTemplate('cards', 'bootstrap')) {
-    // ...
-}
-
-// Verfügbare Frameworks
-$frameworks = TemplateEngine::getAvailableFrameworks();
-// => ['uikit', 'bootstrap', 'plain']
+$blocks = BlockData::decode($json);   // Format 1 oder 2 → Liste von {uid, module, online, data, tunes}
+$json = BlockData::encode($blocks);   // speichern (Format 2)
+$values = BlockData::values($block);  // data + tunes zusammen (wie $elementData im Template)
+$text = BlockData::text($json);       // reiner Text aller Blöcke (Suche, Teaser)
 ```
 
 ### MediaManagerHelper

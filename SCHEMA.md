@@ -341,70 +341,21 @@ rex_extension::register('BUILDER_EDITOR_PROFILES',
 );
 ```
 
-#### 3. ElementRegistry
-Verwaltet Element-Pfade und Bundled-Elements.
+#### 3. Element\Catalog
 
 ```php
-use FriendsOfREDAXO\Builder\Config\ElementRegistry;
+use FriendsOfREDAXO\Builder\Element\Catalog;
 
-// Alle bundled Elements
-ElementRegistry::getBundledElements();
-// => ['section', 'headline', 'starter_text', ...]
-
-// Prüfen ob bundled
-ElementRegistry::isBundledElement('starter_text');
-// => true
-
-// Alle Pfade (core, klxm_elements, custom)
-ElementRegistry::getElementPaths();
-// => ['core' => '/path/...', 'klxm_elements' => '/path/...']
-
-// Elemente aus Pfad
-ElementRegistry::getElementsFromPath('klxm_elements');
-// => ['cards', 'hero_banner', ...]
-
-// Alle verfügbaren Elemente
-ElementRegistry::getAllElements();
-// => [... externe + ggf. mitgelieferte (abhängig vom effektiven Modus) ...]
-
-// Element-Config laden
-ElementRegistry::getElementConfig('starter_text');
-// => ['label' => 'Text', 'fields' => [...], ...]
+Catalog::all();              // angebotene Elemente
+Catalog::get('starter_text'); // Definition
+Catalog::template('starter_text', 'uikit');
+Catalog::tunes('starter_text');
 ```
 
-**Registrierbar via Extension Point:**
-```php
-rex_extension::register('BUILDER_ELEMENT_PATHS',
-    function($ep) {
-        $paths = $ep->getSubject() ?? [];
-        $paths['my_addon'] = rex_path::addon('my_addon', 'elements/');
-        return $paths;
-    }
-);
-```
+#### 4. Templates
 
-#### 4. TemplateEngine
-Framework-Dispatch für Templates.
-
-```php
-use FriendsOfREDAXO\Builder\TemplateEngine;
-
-// Template mit Framework
-TemplateEngine::render('wrapper', $data, 'bootstrap');
-// → Lädt: elements/wrapper/templates/bootstrap.php (oder Fallback)
-
-// Fragment rendern
-TemplateEngine::renderFragment('ycb_elements/wrapper', $data, 'uikit');
-
-// Prüfen ob vorhanden
-if (TemplateEngine::hasTemplate('cards', 'tailwind')) {
-    // ...
-}
-
-// Verfügbare Frameworks
-TemplateEngine::getAvailableFrameworks();
-// => ['uikit', 'bootstrap', 'plain']
-```
+Templates werden über `Catalog::template($key, $framework)` gefunden: `templates/<framework>.php`, sonst `plain`,
+`uikit`, `bootstrap`.
 
 ### Extension Points Übersicht
 
@@ -414,6 +365,8 @@ TemplateEngine::getAvailableFrameworks();
 | `BUILDER_EDITOR_PROFILES` | `element`, `field` | `string` | Editor-Profile pro Element |
 | `BUILDER_BUNDLED_ELEMENTS` | — | `array` | Bundled Element-Keys |
 | `BUILDER_ELEMENT_PATHS` | — | `array` | Pfade zu Element-Verzeichnissen |
+| `BUILDER_ELEMENTS` | — | `array` | Element-Klassen (`class-string[]`), Alternative zu `Catalog::register()` |
+| `BUILDER_TUNES` | — | `array` | Feldnamen, die als Tunes gespeichert werden |
 | `BUILDER_SLICE_PREVIEW_HTML` | `element_type`, `element_data`, `framework` | `string` | Backend-Slice-Vorschau-HTML umschließen/verändern |
 | `BUILDER_THEME_CHOICES` | — | `array<string,string>` | Theme-Auswahl fürs Tabelle-zu-Theme-Mapping |
 | `BUILDER_THEME_CONTEXT_SET` / `_RESET` | — | — | Aktiven Theme-Kontext für einen Request setzen/zurücksetzen |
@@ -437,4 +390,4 @@ If you want to feed this context to an AI, you can copy the following block:
 > 2. **Config**: `config.php` returns a PHP array defining fields (text, textarea, be_media, repeater, etc.).
 > 3. **Templates**: `templates/bootstrap.php` is the default output. Use `$elementData['fieldname']` to access values.
 > 4. **Schema**: Follow the `element-config.schema.json` for field definitions.
-> 5. **Config Classes**: FrameworkConfig, EditorConfig, ElementRegistry, TemplateEngine for framework-agnostic configuration.
+> 5. **Config Classes**: FrameworkConfig, EditorConfig and the element catalog (`Element\\Catalog`) for framework-agnostic configuration.

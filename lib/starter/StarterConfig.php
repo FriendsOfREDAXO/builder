@@ -8,16 +8,16 @@ use FriendsOfREDAXO\Builder\Config\ThemeProviderBridge;
 /**
  * Konfigurationshelfer ausschließlich für die mitgelieferten Starter/Demo-Elemente.
  * Delegiert Framework-spezifische Optionen an FrameworkConfig.
- * Für produktive Projekte: Nutze FrameworkConfig / ElementRegistry direkt.
+ * Für produktive Projekte: Nutze FrameworkConfig / Element\Catalog direkt.
  *
- * @deprecated 3.1.0 Nutze FrameworkConfig und ElementRegistry stattdessen
+ * @deprecated 3.1.0 Nutze FrameworkConfig und Element\Catalog stattdessen
  */
 class StarterConfig
 {
     private static ?bool $hasUikitThemeBuilder = null;
 
     /**
-     * Liefert bundled Elements aus der ElementRegistry
+     * Liefert bundled Elements aus dem Element-Katalog
      * Fallback auf Hard-coded Default falls nicht verfügbar
      *
      * @return array<int, string>
